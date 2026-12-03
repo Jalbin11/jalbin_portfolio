@@ -1,99 +1,103 @@
-// Finds message-ID citations in an answer and checks each one.
-//   found    the ID exists, the model was shown it, and the sentence shares
-//            enough words with the message to plausibly come from it
-//   weak     the ID exists and was shown, but the sentence shares little with it
-//   outside  the ID exists, but it wasn't among the messages the model saw
-//   missing  no message has this ID; rendered struck through
-// Answers are rendered as DOM nodes, never as HTML, so model output can't inject markup.
+// Finds citations in model output and checks each one against the pack.
+//   found    exists, was among the sources the model was given, and the
+//            sentence shares words with it
+//   weak     exists and was given, but the sentence has little in common with it
+//   outside  exists, but wasn't among the sources the model was given
+//   missing  doesn't exist (unknown ID, made-up book, verse out of range); struck through
+// Output is rendered as DOM nodes, never as HTML, so model text can't inject markup.
 
-import { normaliseId, tokenize } from "./evidence.js";
-
-const GROUP = /\[\s*(M-?\d{1,6}(?:\s*[,;]\s*M-?\d{1,6})*)\s*\]|\(\s*(M-?\d{1,6}(?:\s*[,;]\s*M-?\d{1,6})*)\s*\)|\b(M-?\d{1,6})\b/gi;
-
-export function splitCitations(text, width) {
-  const parts = [];
-  let last = 0;
-  for (const m of text.matchAll(GROUP)) {
-    if (m.index > last) parts.push({ text: text.slice(last, m.index) });
-    const inner = m[1] || m[2] || m[3];
-    const ids = inner.split(/[,;]/).map((s) => normaliseId(s, width)).filter(Boolean);
-    parts.push({ cites: ids, raw: m[0] });
-    last = m.index + m[0].length;
-  }
-  if (last < text.length) parts.push({ text: text.slice(last) });
-  return parts;
-}
-
-function idWidth(index) {
-  return index.messages.length ? index.messages[0].id.length - 2 : 4;
-}
-
-// Word overlap between a sentence and a message, ignoring stopwords.
-// Deliberately simple: it catches citations that point at an unrelated
-// message, not subtle misreadings.
-function support(sentence, message) {
-  const s = new Set(tokenize(sentence).filter((t) => !/^m-?\d+$/.test(t)));
-  if (s.size < 3) return 1;
-  const m = new Set(tokenize(`${message.text} ${message.from} ${message.to} ${message.time}`));
-  let hit = 0;
-  for (const t of s) if (m.has(t)) hit++;
-  return hit / Math.min(s.size, 8);
-}
+import { tokenize } from "./evidence.js";
 
 export const WEAK_BELOW = 0.25;
 
-// The sentence a citation belongs to: the last non-empty sentence before it.
-// Handles both "late [M-0008]." and "late. [M-0008]".
+export function parseCitations(text, pack) {
+  const parts = [];
+  const re = new RegExp(pack.citeRegex.source, "g");
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    const r = pack.normalize(m);
+    if (!r) continue;
+    const c = typeof r === "string" ? { id: r, bad: !pack.exists(r) } : r;
+    if (m.index > last) parts.push({ text: text.slice(last, m.index) });
+    parts.push({ cite: c, raw: m[0] });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  // Tidy brackets and separators around citations, which become chips.
+  for (let k = 0; k < parts.length; k++) {
+    const p = parts[k];
+    if (!("text" in p)) continue;
+    const prevCite = parts[k - 1]?.cite;
+    const nextCite = parts[k + 1]?.cite;
+    if (prevCite && nextCite && /^\s*[,;]?\s*(and\s*)?$/.test(p.text.replace(/[\][()]/g, ""))) {
+      p.text = " ";
+      continue;
+    }
+    if (nextCite) p.text = p.text.replace(/[[(]\s*$/, "");
+    if (prevCite) p.text = p.text.replace(/^\s*[\])]/, "");
+  }
+  return parts;
+}
+
 function lastSentence(t) {
   const parts = t.split(/[.!?]\s+|\n+/);
   for (let i = parts.length - 1; i >= 0; i--) if (parts[i].trim()) return parts[i];
   return "";
 }
 
-// Returns Map(id -> status). Pass shownIds = null when there is no model
-// (keyword mode), where every real ID counts as found.
-export function checkCitations(text, index, shownIds) {
-  const width = idWidth(index);
-  const shown = shownIds ? new Set(shownIds) : null;
+function support(sentence, sourceText) {
+  const s = new Set(tokenize(sentence).filter((t) => !/^\d+$/.test(t)));
+  if (s.size < 3) return 1;
+  const m = new Set(tokenize(sourceText));
+  let hit = 0;
+  for (const t of s) if (m.has(t)) hit++;
+  return hit / Math.min(s.size, 8);
+}
+
+// allowed: list of IDs the model was given (null = don't check, e.g. search mode)
+export function checkCitations(text, pack, allowed) {
   const out = new Map();
   const rank = { found: 0, weak: 1, outside: 2, missing: 3 };
   let sentence = "";
-  for (const p of splitCitations(text, width)) {
+  for (const p of parseCitations(text, pack)) {
     if (p.text != null) {
       sentence = lastSentence(sentence + p.text);
       continue;
     }
-    for (const id of p.cites) {
-      let status;
-      if (!index.byId.has(id)) status = "missing";
-      else if (shown && !shown.has(id)) status = "outside";
-      else if (shown && support(sentence, index.byId.get(id)) < WEAK_BELOW) status = "weak";
-      else status = "found";
-      const prev = out.get(id);
-      if (!prev || rank[status] < rank[prev]) out.set(id, status);
-    }
+    const { id, bad } = p.cite;
+    let status;
+    if (bad) status = "missing";
+    else if (allowed && !covered(pack, allowed, id)) status = "outside";
+    else if (allowed && support(sentence, pack.sourceText(id)) < WEAK_BELOW) status = "weak";
+    else status = "found";
+    const prev = out.get(id);
+    if (!prev || rank[status] < rank[prev]) out.set(id, status);
   }
   return out;
 }
 
-export function renderAnswer(container, text, index, statuses, onOpen) {
+function covered(pack, allowed, id) {
+  if (pack.name !== "bible") return allowed.includes(id);
+  const r = pack.parseRef(id);
+  if (!r) return false;
+  return allowed.some((a) => {
+    const s = pack.parseRef(a);
+    return s && r.span[0] <= s.span[1] && s.span[0] <= r.span[1];
+  });
+}
+
+export function renderWithCitations(container, text, pack, statuses, onOpen) {
   container.textContent = "";
-  for (const p of splitCitations(text, idWidth(index))) {
-    if (p.text != null) {
-      container.append(p.text);
-      continue;
-    }
-    p.cites.forEach((id, i) => {
-      if (i > 0) container.append(" ");
-      container.append(citeChip(id, statuses.get(id) || "missing", onOpen));
-    });
+  for (const p of parseCitations(text, pack)) {
+    if (p.text != null) container.append(p.text);
+    else container.append(citeChip(p.cite.id, statuses.get(p.cite.id) || "missing", onOpen));
   }
 }
 
 const TITLES = {
-  found: "Open this message",
-  weak: "This message exists, but the sentence has little in common with it. Open it and check.",
-  outside: "This message exists, but the model wasn't shown it. Open it and check.",
+  found: "Open this source",
+  weak: "This source exists, but the sentence has little in common with it. Open it and check.",
+  outside: "This source exists, but the model wasn't given it. Open it and check.",
 };
 
 export function citeChip(id, status, onOpen) {
@@ -101,7 +105,7 @@ export function citeChip(id, status, onOpen) {
     const s = document.createElement("s");
     s.className = "cite cite-missing";
     s.textContent = id;
-    s.title = "No message with this ID exists in the evidence set";
+    s.title = "No such source exists in this set";
     return s;
   }
   const b = document.createElement("button");
@@ -111,4 +115,10 @@ export function citeChip(id, status, onOpen) {
   b.title = TITLES[status];
   b.addEventListener("click", () => onOpen(id));
   return b;
+}
+
+export function tally(statuses) {
+  const c = { found: 0, weak: 0, outside: 0, missing: 0 };
+  for (const s of statuses.values()) c[s]++;
+  return c;
 }

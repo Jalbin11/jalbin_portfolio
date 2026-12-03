@@ -10,7 +10,8 @@ const WEBLLM_URL = `https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${WEBLLM_VERSIO
 // Sizes are the sum of the files in each Hugging Face repo plus the compiled
 // WebGPU kernel (~7 MB), measured on 2026-12-03.
 export const MODELS = [
-  { id: "Qwen3.5-2B-q4f16_1-MLC", f32: "Qwen3.5-2B-q4f32_1-MLC", label: "Qwen3.5 2B", mb: 1090, note: "needs about 2.2 GB of GPU memory" },
+  { id: "Qwen3.5-2B-q4f16_1-MLC", f32: "Qwen3.5-2B-q4f32_1-MLC", label: "Qwen3.5 2B", mb: 1090, gpuGb: 2.2, budget: 12, note: "faster, good for most questions" },
+  { id: "Qwen3.5-4B-q4f16_1-MLC", f32: "Qwen3.5-4B-q4f32_1-MLC", label: "Qwen3.5 4B", mb: 2398, gpuGb: 3.9, budget: 10, note: "reads more carefully, slower" },
 ];
 
 // Sent with every request. Thinking mode is off: the visible answer is the
@@ -41,27 +42,7 @@ export async function loadModel(modelId, onProgress) {
   return webllm.CreateMLCEngine(modelId, { initProgressCallback: onProgress });
 }
 
-export const SYSTEM_PROMPT = `You answer questions about text messages using only the messages given.
-After each sentence, write the ID of the message that sentence is based on, in square brackets. Copy the ID exactly from the start of that message's line.
-
-Example
-Messages:
-[M-0007] 2026-01-05 09:00 | From Ann to Bo: The crane arrives Tuesday.
-[M-0008] 2026-01-06 10:00 | From Bo to Ann: Crane delayed to Friday, the permit is late.
-Question: When does the crane arrive?
-Answer: It was due Tuesday [M-0007]. It was then pushed to Friday because the permit was late [M-0008].
-
-Only cite IDs from the messages given. If they don't answer the question, say so. Answer in one to three sentences and don't repeat yourself.`;
-
 // Qwen3.x emits an empty <think></think> block even with thinking off.
 export function stripThinking(text) {
   return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/^\s*(Answer:\s*)?/, "");
-}
-
-export function buildUserPrompt(question, messages) {
-  const lines = messages.map((m) => {
-    const who = [m.from && `From ${m.from}`, m.to && `to ${m.to}`].filter(Boolean).join(" ");
-    return `[${m.id}] ${m.time}${who ? " | " + who : ""}: ${m.text}`;
-  });
-  return `Messages:\n${lines.join("\n")}\n\nQuestion: ${question}`;
 }
