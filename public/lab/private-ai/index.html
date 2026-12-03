@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private evidence Q&amp;A</title>
+<meta name="description" content="A language model running in your browser answers questions about a set of text messages, cites the messages it used, and logs every exchange in a hash chain.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow"><a href="/">Jacob Albin</a> · Lab</p>
+    <h1>Private evidence Q&amp;A</h1>
+    <p class="lede">A small language model runs inside this browser tab and answers questions about a set of text messages. Each answer cites message IDs you can open. A citation that doesn't match a real message is struck out. Every question and answer goes into a hash-chained log, and a counter shows how many network requests the page makes after the model has loaded.</p>
+    <p class="notice"><strong>Synthetic data.</strong> The sample set is a made-up text-message export about a construction delay. Every person, company and event in it is invented.</p>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <div class="col-main">
+    <section class="card" id="evidence" aria-labelledby="ev-h">
+      <div class="card-head"><h2 id="ev-h"><span class="step">1</span> Evidence</h2></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="load-sample">Load the sample set</button>
+        <label class="btn" for="file-input">Use your own CSV</label>
+        <input type="file" id="file-input" accept=".csv,text/csv,text/plain" hidden>
+      </div>
+      <p class="small muted" id="drop-hint">Or drop a CSV anywhere on the page. Columns like <code>timestamp</code>, <code>from</code>, <code>to</code> and <code>text</code> are picked up automatically. The file is read by your browser and is not uploaded.</p>
+      <div id="ev-summary" class="ev-summary" hidden></div>
+      <details id="ev-browse" hidden>
+        <summary>Browse messages</summary>
+        <input type="search" id="ev-filter" placeholder="Filter by word, name or ID" aria-label="Filter messages">
+        <ol class="msg-list" id="ev-list"></ol>
+      </details>
+    </section>
+
+    <section class="card" id="model" aria-labelledby="md-h">
+      <div class="card-head"><h2 id="md-h"><span class="step">2</span> Model</h2><span class="pill" id="mode-pill">Keyword search</span></div>
+      <p id="gpu-note" class="small"></p>
+      <div id="model-controls" hidden>
+        <div class="row">
+          <label class="sr-only" for="model-select">Model</label>
+          <select id="model-select"></select>
+          <button type="button" class="btn primary" id="load-model">Load model</button>
+        </div>
+        <p class="small muted">Downloaded once from Hugging Face, then kept in your browser's cache. After that it loads from disk.</p>
+      </div>
+      <div id="progress" hidden>
+        <div class="bar"><span id="bar-fill"></span></div>
+        <p class="small muted mono" id="progress-text"></p>
+      </div>
+    </section>
+
+    <section class="card" id="ask" aria-labelledby="ask-h">
+      <div class="card-head"><h2 id="ask-h"><span class="step">3</span> Ask</h2></div>
+      <div class="suggest" id="suggest" aria-label="Example questions"></div>
+      <form id="ask-form" class="ask-form">
+        <label class="sr-only" for="question">Question</label>
+        <textarea id="question" rows="2" placeholder="Load the evidence first" disabled></textarea>
+        <button type="submit" class="btn primary" id="ask-btn" disabled>Ask</button>
+      </form>
+      <p class="small muted">Citations are checked after each answer: a struck-out ID points at no message, a dashed one points at a real message that doesn't match what the model was shown or what the sentence says. A small model still makes mistakes these checks can't see, so open the messages.</p>
+      <ol class="answers" id="answers" aria-live="polite"></ol>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="card meter" aria-labelledby="net-h">
+      <div class="card-head"><h2 id="net-h">Network</h2></div>
+      <p class="meter-num" id="net-after">–</p>
+      <p class="small" id="net-label">Requests since the model loaded. Counting starts once something is ready.</p>
+      <details class="small">
+        <summary id="net-before-sum">Before that: 0 requests</summary>
+        <ul class="net-list" id="net-before"></ul>
+      </details>
+      <ul class="net-list after" id="net-after-list"></ul>
+      <button type="button" class="btn small-btn" id="net-test" disabled>Test the counter</button>
+      <p class="small muted">Measured with the browser's Resource Timing API, which records every request the page makes. The test button fetches a small local file so you can see the count move.</p>
+    </section>
+
+    <section class="card log" aria-labelledby="log-h">
+      <div class="card-head"><h2 id="log-h">Log</h2><span class="pill" id="chain-pill">Empty</span></div>
+      <p class="small">Each entry stores the SHA-256 hash of the one before it. Edit an entry to see the chain break.</p>
+      <div class="head-hash small">
+        <span class="muted">Latest hash</span>
+        <code id="head-hash" class="mono">–</code>
+      </div>
+      <ol class="chain" id="chain"></ol>
+      <button type="button" class="btn small-btn" id="export-log" disabled>Download log (JSON)</button>
+    </section>
+  </aside>
+</main>
+
+<footer class="wrap foot small muted">
+  <p>Runs entirely in your browser. The model is <span id="foot-model">Qwen3.5</span> (Apache 2.0) through WebLLM. Built by Jacob Albin.</p>
+</footer>
+
+<dialog id="msg-dialog" aria-labelledby="dlg-h">
+  <form method="dialog" class="dlg">
+    <div class="card-head"><h2 id="dlg-h">Message</h2><button class="btn small-btn" value="close" aria-label="Close">Close</button></div>
+    <ol class="msg-list" id="dlg-list"></ol>
+  </form>
+</dialog>
+
+<div id="drop-overlay" hidden><p>Drop the CSV to load it</p></div>
+</body>
+</html>
