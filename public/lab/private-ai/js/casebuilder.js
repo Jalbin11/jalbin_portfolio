@@ -99,7 +99,7 @@ export async function buildCase({ engine, pack, searcher, goal, budget = 12, onE
 
   // 2. Search every passage for every query
   onEvent({ type: "step", step: "search" });
-  const { list, ms, scanned } = await retrieve(pack, searcher, queries);
+  const { list, ms, scanned } = await retrieve(pack, searcher, queries, 25);
   const candidates = list.slice(0, budget);
   onEvent({ type: "search", ms, scanned, pool: list.length, reading: candidates.length });
 
@@ -181,6 +181,7 @@ export async function buildCase({ engine, pack, searcher, goal, budget = 12, onE
     queries,
     scanned,
     pool: list.length,
+    poolIdx: list.map((c) => c.i),
     read,
     irrelevant,
     findings: ordered,

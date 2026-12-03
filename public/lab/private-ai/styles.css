@@ -215,3 +215,26 @@ ul.plain { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0
 .verses { list-style: none; padding: 0; margin: 0; max-height: 60vh; overflow: auto; }
 .verses li { padding: 0.3rem 0.5rem; border-radius: 6px; color: var(--ink); }
 .verses li.hl { background: var(--hl); box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Where the evidence sits */
+.spread { margin: 1rem 0 0.4rem; overflow-x: auto; }
+.spread svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.spread .band { fill: var(--bg); }
+.spread .band.odd { fill: var(--line); opacity: 0.35; }
+.spread .bar { fill: var(--ink); opacity: 0.5; }
+.spread svg.closeup { margin-top: 0.6rem; }
+.spread .axis { stroke: var(--muted); stroke-width: 1; }
+.spread .divider { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
+.spread .label { font: 20px var(--mono); fill: var(--muted); }
+.spread .label.faint { font-size: 16px; opacity: 0.85; }
+.spread .mark { cursor: pointer; }
+.spread .mark circle { stroke: var(--panel); stroke-width: 2; }
+.spread .mark .stem { stroke-width: 1.5; opacity: 0.6; }
+.spread .mark.supports circle { fill: var(--ok); } .spread .mark.supports .stem { stroke: var(--ok); }
+.spread .mark.against circle { fill: var(--bad); } .spread .mark.against .stem { stroke: var(--bad); }
+.spread .mark.related circle, .spread .mark.context circle { fill: var(--muted); } .spread .mark.related .stem { stroke: var(--muted); }
+.spread .mark.hit circle { fill: var(--accent); } .spread .mark.hit .stem { stroke: var(--accent); }
+.spread .mark:hover circle, .spread .mark:focus-visible circle { r: 10; }
+.spread .mark:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+.spread .mark:focus { outline: none; }
+.spread figcaption { margin-top: 0.3rem; }

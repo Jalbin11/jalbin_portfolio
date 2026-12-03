@@ -8,6 +8,7 @@ import { buildCase, quickAnswer, retrieve } from "./casebuilder.js";
 import { Chain } from "./chain.js";
 import { sha256Hex } from "./sha256.js";
 import { MODELS, WEBLLM_VERSION, probeWebGPU, loadModel } from "./llm.js";
+import { spreadChart } from "./spread.js";
 
 startMeter();
 
@@ -444,7 +445,7 @@ async function runSearch(q, card) {
     else p.append("You asked about ", citeChip(r.id, "found", openSource), ". Open it to read it.");
     card.body.append(p);
   }
-  const { list, scanned } = await retrieve(state.pack, state.searcher, [q], 12);
+  const { list, scanned } = await retrieve(state.pack, state.searcher, [q], 60);
   const hits = list.slice(0, 8);
   const ms = performance.now() - t0;
   card.body.append(el("p", "small muted", `Search only, nothing here was written by a model. Scored all ${scanned.toLocaleString()} passages in ${ms.toFixed(0)} ms. Closest matches:`));
@@ -465,6 +466,15 @@ async function runSearch(q, card) {
     ol.append(li);
   }
   card.body.append(ol);
+  const where = state.pack.name === "bible" ? "across the Bible, Genesis to Revelation" : "over time";
+  const chart = spreadChart(
+    state.pack,
+    list.map((c) => c.i),
+    hits.map((h) => ({ cite: state.pack.passageRef(h.i), stance: "hit" })),
+    openSource,
+    `Where the matches sit ${where}. Bars: all ${list.length} candidates. Dots: the ${hits.length} shown above.`
+  );
+  if (chart) card.body.append(chart);
   return { question: q, mode: "search", set: state.pack.title, brief: ids.join(", "), cited: ids, struck: refs.filter((r) => r.bad).map((r) => r.id) };
 }
 
@@ -600,6 +610,16 @@ async function runCase(q, card, control) {
   stopBtn.remove();
   if (res.brief) renderWithCitations(brief, res.brief, state.pack, res.statuses, openSource);
   else brief.textContent = "None of the sources read had a checkable quote that bears on this, so there's no case to write. Try rewording, or use Search only to look around.";
+
+  const where = state.pack.name === "bible" ? "across the Bible, Genesis to Revelation" : "over time";
+  const chart = spreadChart(
+    state.pack,
+    res.poolIdx,
+    res.findings,
+    openSource,
+    `Where the evidence sits ${where}. Bars: where the ${res.pool} search candidates came from. Dots: the ${res.findings.length} quotes used, green for supporting, red for pointing the other way, grey for context. Select a dot to open its source.`
+  );
+  if (chart) card.body.append(chart);
 
   const findings = el("div", "findings");
   for (const [stance, title] of [["supports", "Supporting"], ["against", "Pointing the other way"], ["related", "Related context"]]) {

@@ -38,6 +38,14 @@ The model only does narrow jobs that a 2B model handles reliably. Code does the 
 
 "Quick answer" skips steps 1, 3 and 4: it gives the model the top 10 sources and asks for a cited answer. "Search only" runs step 2 and shows the passages; nothing is written by a model, and it's the mode used when WebGPU isn't available.
 
+## Where the evidence sits
+
+Every case and search ends with a strip chart (`js/spread.js`, plain SVG, no library):
+- **Bible:** x runs from Genesis 1:1 to Revelation 22:21, with one band per book whose width is the book's verse count. Bars show where the search candidates came from, and dots mark the quotes used in the case (green supports, red points the other way, grey is context). A close-up row below gives each book that has matches an equal-width segment, so short letters like Galatians aren't squeezed, and places each dot by its verse position within the book.
+- **Enron and dated files:** the same chart as a timeline, one bar per month.
+
+Dots are keyboard-focusable and open their source.
+
 ## Document sets
 
 | Set | Source | Size | Built by |
@@ -115,6 +123,7 @@ Known weaknesses: the 2B model sometimes labels a source's stance wrongly (it ca
 | `js/casebuilder.js` | Plan, search, read, check, write |
 | `js/packs.js` | Loading sets, citation formats, quote checking, showing sources |
 | `js/search.js` | Vector scan + BM25 + fusion |
+| `js/spread.js` | "Where the evidence sits" chart |
 | `js/embed.js` | Search model in the browser |
 | `js/llm.js` | WebLLM loader and model list |
 | `js/citations.js` | Citation parsing and checks |
