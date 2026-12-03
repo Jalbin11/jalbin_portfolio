@@ -11,7 +11,7 @@ const STOP = new Set(
   'a an and are as at be been but by for from has have he her his i if in into is it its me my no nor not of on or our out so than that the their them then there these they this those to up was we were what when where which who whom why will with would you your unto shall thee thy thou ye'.split(' ')
 );
 // Words that only shape a question ("what does the Bible say about…").
-const ASK = new Set('bible scripture say says said about does did tell tells teach teaches mean verse verses talk'.split(' '));
+const ASK = new Set('bible scripture say says said about does did tell tells teach teaches mean verse verses talk email emails'.split(' '));
 const SYN = { worry: ['anxious', 'anxiety'], worried: ['anxious'], anxiety: ['anxious'], afraid: ['fear'], scared: ['fear'], forgive: ['forgiven', 'forgave'], money: ['wealth', 'riches'], happy: ['joy', 'blessed'], sad: ['sorrow', 'grief'], angry: ['anger', 'wrath'], lonely: ['alone'] };
 const QUESTION = /^(what|who|whom|where|when|why|how|does|do|did|is|are|can|should|which)\b/i;
 
@@ -108,4 +108,45 @@ export class Bible {
     const verdict = best.exact ? 'exact' : best.cov >= 0.6 && best.contentCov >= 0.6 && best.matched >= 3 && best.span <= best.q.length * 2 + 2 ? 'close' : 'none';
     return { verdict, best, others: cands.filter((c) => c.vi < best.vi || c.vi > best.vj).slice(0, 3) };
   }
+}
+
+// ---------- Enron email, in the same shape ----------
+// Each month is a "book" and each email a "chapter" whose "verses" are its
+// sentences, so the same search, alignment and wall layout work unchanged.
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const fmtDay = (d) => { const [y, m, day] = d.split('-'); return `${MON[+m - 1]} ${+day}, ${y}`; };
+
+export function sentences(body) {
+  return body.replace(/\r/g, '').split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter((p) => p && !/^(-+\s*)?(original message|forwarded by)/i.test(p))
+    .flatMap((p) => p.split(/(?<=[.!?])\s+(?=["“(A-Z0-9])/))
+    .map((t) => t.trim())
+    .filter((t) => t.length > 1);
+}
+
+export class Mail extends Bible {
+  constructor(docs) {
+    const sorted = docs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1));
+    const months = [...new Set(sorted.map((e) => e.date.slice(0, 7)))].sort();
+    const books = months.map((m) => `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}`);
+    const count = new Map();
+    const ch = sorted.map((e) => {
+      const b = months.indexOf(e.date.slice(0, 7));
+      count.set(b, (count.get(b) || 0) + 1);
+      const units = sentences(`${e.subject ? e.subject + '.' : ''}\n\n${e.body}`);
+      return [b, count.get(b), units.length ? units : [e.subject || '(no text)']];
+    });
+    super({ books, ch });
+    this.emails = sorted;
+    this.months = months;
+  }
+
+  ref(vi) {
+    const e = this.emails[this.verses[vi].ch];
+    return `${e.id}, ${fmtDay(e.date)}, from ${e.from}`;
+  }
+
+  short(vi) { return this.emails[this.verses[vi].ch].id; }
 }

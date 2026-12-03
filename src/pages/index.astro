@@ -105,18 +105,17 @@ const stops = [
     <svg id="wires" aria-hidden="true"></svg>
     <div class="walltip" id="walltip" hidden></div>
     <div class="wrap wall-grid">
-      <section class="console" id="console" aria-label="Live demo: check a quote against the whole Bible, with every check logged">
-        <div class="console-head"><span>The Bible · 31,098 verses · WEB</span><span>fingerprint <code id="fp">…</code></span></div>
+      <section class="console" id="console" aria-label="Live demo: check a quote against the whole Bible or the Enron emails, with every check logged">
+        <div class="packs" role="group" aria-label="Document set">
+          <button type="button" data-pack="bible" aria-pressed="true">Bible</button>
+          <button type="button" data-pack="enron" aria-pressed="false">Enron email</button>
+        </div>
+        <div class="console-head"><span id="packMeta">31,098 verses · WEB</span><span>fingerprint <code id="fp">…</code></span></div>
         <form id="ask" class="ask">
-          <label for="askIn">Is it really in the Bible?</label>
+          <label for="askIn" id="askLabel">Is it really in the Bible?</label>
           <div><input id="askIn" autocomplete="off" spellcheck="false" placeholder="Paste a quote, or ask a question"><button type="submit">Check</button></div>
         </form>
-        <div class="suggest" aria-label="Examples">
-          <button type="button" data-ask="God helps those who help themselves">God helps those who…</button>
-          <button type="button" data-ask="Pride goes before a fall">Pride goes before a fall</button>
-          <button type="button" data-ask="Be still, and know that I am God">Be still, and know…</button>
-          <button type="button" data-ask="What does it say about worry?">Ask about worry</button>
-        </div>
+        <div class="suggest" id="suggest" aria-label="Examples"></div>
         <div class="verdict" id="verdict" aria-live="polite">Loading 31,098 verses…</div>
         <ol class="hits" id="hits"></ol>
         <div class="ledger">
