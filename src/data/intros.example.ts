@@ -11,14 +11,14 @@ export type Intro = {
   slug: string;
   team: string;
   note: string;
-  lead?: 'caseflow' | 'berean' | 'existlist';
+  lead?: 'caseflow' | 'chairs' | 'existlist';
 };
 
 export const intros: Intro[] = [
   {
     slug: 'example',
     team: 'Example Co. platform team',
-    note: 'Thanks for taking a look. For this role, CaseFlow and the evals behind Berean are the most relevant, so I moved them up. Happy to walk through either one live.',
+    note: 'Thanks for taking a look. For this role, CaseFlow and the evals behind XII Chairs are the most relevant, so I moved them up. Happy to walk through either one live.',
     lead: 'caseflow',
   },
 ];
