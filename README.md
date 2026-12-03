@@ -14,7 +14,9 @@ npm run deploy    # build + wrangler pages deploy
 | Path | What it is |
 | --- | --- |
 | `src/pages/index.astro` | The whole site: one page, no nav bar or footer. |
-| `src/scripts/wall.ts` | The hero's live case file: search, citation wires, hash chain, tamper test. |
+| `src/scripts/wall.ts` | The hero: the whole Bible as a skyline, quote checking, citation wires, hash chain, tamper test. |
+| `src/scripts/biblesearch.js` | Verse search and quote alignment (exact, misquoted, not found). Test with `node tools/test-quotes.mjs`. |
+| `public/data/bible-web.json` | World English Bible (public domain), built by `tools/build-hero-bible.mjs`. |
 | `src/styles/site.css` | Tokens and styles. Dark mode follows the visitor's system. |
 | `public/lab/private-ai/` | Browser-only evidence Q&A demo with a local model (see `lab/private-ai/README.md`). |
 | `src/data/intros.example.ts` | Shape of the private intro links. |
