@@ -279,3 +279,7 @@ a.eyebrow:hover{color:var(--accent)}
 .hits li.miss .cchip{background:transparent;border-style:dashed;color:var(--s-muted);border-color:var(--s-line)}
 .wire.dim{opacity:.3;stroke-dasharray:3 4}
 .wdot.dim{opacity:.4}
+.packs{display:flex;gap:4px;padding:3px;border:1px solid var(--s-line);border-radius:999px;align-self:flex-start}
+.packs button{font:600 13px var(--sans);padding:7px 14px;border-radius:999px;border:0;background:transparent;color:var(--s-muted);cursor:pointer}
+.packs button[aria-pressed="true"]{background:var(--s-ink);color:#0c0e11}
+.packs button:not([aria-pressed="true"]):hover{color:var(--s-ink)}

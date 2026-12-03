@@ -1,19 +1,28 @@
-// The hero: the whole Bible as a skyline, one column per book, one block per
-// chapter. Everything runs in the visitor's tab with no model and no server:
-// quote checking (exact, misquoted or not in the Bible) and keyword search over
-// 31,098 verses, a SHA-256 per chapter, and a hash-chained log of every check.
-// "Change one word" edits a verse so you can watch the log catch it.
+// The hero: a whole document set as a skyline. Bible: one column per book, one
+// block per chapter. Enron: one column per month, one block per email.
+// Everything runs in the visitor's tab with no model and no server: quote
+// checking (exact, misquoted or not found), keyword search, a SHA-256 per
+// chapter or email, and a hash-chained log of every check. "Change one word"
+// edits a cited passage so you can watch the log catch it.
 
-import { Bible, isQuestion, words } from './biblesearch.js';
+import { Bible, Mail, fmtDay, isQuestion, words } from './biblesearch.js';
 
-type Entry = { i: number; label: string; chs: number[]; prev: string; hash: string };
+type PackKey = 'bible' | 'enron';
+type Entry = { i: number; label: string; pk: PackKey; ev: boolean; chs: number[]; prev: string; hash: string };
 type Cite = { vi: number; vj: number; role: 'best' | 'hit' };
+type Pack = {
+  key: PackKey; c: any; abbr: string[]; heads: [string, number][]; split: number;
+  units: string; groupWord: string; where: string; source: string; ask: string; meta: string;
+  defaultQ: string; examples: [string, string][]; nothing: string;
+  short: (vi: number, vj?: number) => string; full: (vi: number, vj?: number) => string;
+  group: (i: number) => string; tipHead: (i: number) => string; tipBody: (i: number) => string;
+  recorded: string[]; current: string[]; original: Map<number, string>; fingerprint: string;
+};
 
-const DEFAULT_Q = 'Money is the root of all evil';
 const AMBER = [255, 194, 14];
 const RED = [255, 107, 87];
-const GREEN = [76, 201, 143];
-const ABBR = 'Gen Exo Lev Num Deu Jos Jdg Rut 1Sa 2Sa 1Ki 2Ki 1Ch 2Ch Ezr Neh Est Job Psa Pro Ecc Sng Isa Jer Lam Eze Dan Hos Joe Amo Oba Jon Mic Nah Hab Zep Hag Zec Mal Mat Mar Luk Joh Act Rom 1Co 2Co Gal Eph Phi Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jam 1Pe 2Pe 1Jo 2Jo 3Jo Jud Rev'.split(' ');
+const BIBLE_ABBR = 'Gen Exo Lev Num Deu Jos Jdg Rut 1Sa 2Sa 1Ki 2Ki 1Ch 2Ch Ezr Neh Est Job Psa Pro Ecc Sng Isa Jer Lam Eze Dan Hos Joe Amo Oba Jon Mic Nah Hab Zep Hag Zec Mal Mat Mar Luk Joh Act Rom 1Co 2Co Gal Eph Phi Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jam 1Pe 2Pe 1Jo 2Jo 3Jo Jud Rev'.split(' ');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -31,52 +40,95 @@ export async function initWall() {
   const tamperBtn = $<HTMLButtonElement>('#tamper');
   const statusEl = $('#wallStatus');
   const tip = $('#walltip');
+  const suggestEl = $('#suggest');
   const ctx = canvas.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const data = await fetch('/data/bible-web.json').then((r) => r.json());
-  const bible = new Bible(data);
-  const CH = bible.chapters;
-  const NB = bible.books.length;
   const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const chText = (i: number) => JSON.stringify([bible.books[CH[i].b], CH[i].c, CH[i].vs]);
 
-  // ---------- fingerprints ----------
-  const recorded = await Promise.all(CH.map((_: unknown, i: number) => sha(chText(i))));
-  const current = recorded.slice();
-  const original = new Map<number, string>();
-  const fingerprint = await sha(recorded.join(''));
-  $('#fp').textContent = fingerprint.slice(0, 12);
-  const chName = (i: number) => `${bible.books[CH[i].b]} ${CH[i].c}`;
+  // ---------- document sets ----------
+  const packs: Partial<Record<PackKey, Pack>> = {};
+  const chTextOf = (p: Pack, i: number) => { const ch = p.c.chapters[i]; return JSON.stringify([p.c.books[ch.b], ch.c, ch.vs]); };
+  const changedIn = (p: Pack) => p.current.map((h, i) => (h !== p.recorded[i] ? i : -1)).filter((i) => i >= 0);
+
+  const loadPack = async (key: PackKey): Promise<Pack> => {
+    if (packs[key]) return packs[key]!;
+    let p: Pack;
+    if (key === 'bible') {
+      const c = new Bible(await fetch('/data/bible-web.json').then((r) => r.json()));
+      const group = (i: number) => `${c.books[c.chapters[i].b]} ${c.chapters[i].c}`;
+      p = {
+        key, c, abbr: BIBLE_ABBR, heads: [['OLD TESTAMENT · 39 BOOKS', 0], ['NEW TESTAMENT · 27', 39]], split: 39,
+        units: 'verses', groupWord: 'chapter', where: 'the Bible', source: 'World English Bible', ask: 'Is it really in the Bible?',
+        meta: `${c.verses.length.toLocaleString()} verses · WEB`,
+        defaultQ: 'Money is the root of all evil',
+        examples: [['God helps those who…', 'God helps those who help themselves'], ['Pride goes before a fall', 'Pride goes before a fall'], ['Be still, and know…', 'Be still, and know that I am God'], ['Ask about worry', 'What does it say about worry?']],
+        nothing: 'No verse says this.',
+        short: (vi, vj = vi) => c.ref(vi, vj).replace(/^(\d )?(\w{3})\w*/, (_m: string, n: string | undefined, b: string) => `${n || ''}${b}`),
+        full: (vi, vj = vi) => c.ref(vi, vj),
+        group,
+        tipHead: (i) => `${group(i)} · ${c.chapters[i].vs.filter(Boolean).length} verses`,
+        tipBody: (i) => c.chapters[i].vs[0],
+        recorded: [], current: [], original: new Map(), fingerprint: '',
+      };
+    } else {
+      const c = new Mail((await fetch('/lab/private-ai/data/enron/docs.json').then((r) => r.json())).docs);
+      const oct = c.months.indexOf('2001-10');
+      const mail = (i: number) => c.emails[i];
+      p = {
+        key, c, abbr: c.months.map((m: string) => `${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`),
+        heads: [[`${c.emails.length.toLocaleString()} EMAILS · JUN 2000 – JAN 2002`, 0], ['OCT 16, 2001: Q3 LOSS', oct]], split: oct,
+        units: 'sentences', groupWord: 'email', where: 'the emails', source: 'Enron email (2003 FERC release)', ask: 'Is it really in the emails?',
+        meta: `${c.emails.length.toLocaleString()} emails · FERC release`,
+        defaultQ: "I'm nervous we will implode in a wave of accounting scandals",
+        examples: [['The Watkins warning', 'I am incredibly nervous that we will implode in a wave of accounting scandals'], ['“Hiding losses”', 'It sure looks like we are hiding losses in a related company'], ['Enron stock is a great buy', 'Enron stock is a great buy'], ['Ask about Raptor', 'Who raised concerns about Raptor?']],
+        nothing: 'No email in this set says this.',
+        short: (vi) => c.short(vi), full: (vi) => c.ref(vi),
+        group: (i) => `${mail(i).id}`,
+        tipHead: (i) => `${mail(i).id} · ${fmtDay(mail(i).date)} · ${mail(i).from}`,
+        tipBody: (i) => mail(i).subject || c.chapters[i].vs[0],
+        recorded: [], current: [], original: new Map(), fingerprint: '',
+      };
+    }
+    p.recorded = await Promise.all(p.c.chapters.map((_: unknown, i: number) => sha(chTextOf(p, i))));
+    p.current = p.recorded.slice();
+    p.fingerprint = await sha(p.recorded.join(''));
+    packs[key] = p;
+    return p;
+  };
 
   const chain: Entry[] = [];
-  const append = async (label: string, payload: unknown, chs: number[]) => {
+  const append = async (label: string, payload: unknown, pk: PackKey, chs: number[], ev = false) => {
     const prev = chain.length ? chain[chain.length - 1].hash : '0'.repeat(64);
-    const hash = await sha(JSON.stringify({ i: chain.length, payload, prev }));
-    chain.push({ i: chain.length, label, chs, prev, hash });
+    const hash = await sha(JSON.stringify({ i: chain.length, pk, payload, prev }));
+    chain.push({ i: chain.length, label, pk, ev, chs, prev, hash });
   };
-  await append(`${bible.verses.length.toLocaleString()} verses`, { fingerprint }, []);
-  const changed = () => CH.filter((_: unknown, i: number) => current[i] !== recorded[i]).map((c: { i: number }) => c.i);
+  const evidenceEntry = (pk: PackKey) => chain.find((e) => e.ev && e.pk === pk);
 
   const renderChain = () => {
-    const bad = new Set(changed());
     chainEl.innerHTML = chain.slice(-4).map((e) => {
-      const hit = e.i === 0 ? [...bad] : e.chs.filter((c) => bad.has(c));
+      const p = packs[e.pk]!;
+      const bad = new Set(changedIn(p));
+      const hit = e.ev ? [...bad] : e.chs.filter((c) => bad.has(c));
       const ok = hit.length === 0;
-      const why = ok ? '✓ matches' : e.i === 0 ? `✕ ${chName(hit[0])} changed` : `✕ relied on ${chName(hit[0])}`;
+      const why = ok ? '✓ matches' : e.ev ? `✕ ${p.group(hit[0])} changed` : `✕ relied on ${p.group(hit[0])}`;
       return `<li class="blk${ok ? '' : ' broken'}"><b>#${e.i}</b><span>${esc(e.label)}</span><code>${e.hash.slice(0, 8)}</code><small>prev ${e.prev.slice(0, 8)}</small><em>${why}</em></li>`;
     }).join('');
   };
 
-  // ---------- layout: one column per book, one block per chapter ----------
-  const firstCh = new Int32Array(NB), nCh = new Int32Array(NB);
-  CH.forEach((c: { b: number }, i: number) => { if (!nCh[c.b]) firstCh[c.b] = i; nCh[c.b]++; });
-  const maxCh = Math.max(...nCh);
+  // ---------- the active set ----------
+  let P: Pack, bible: any, CH: any[] = [], NB = 1;
+  let recorded: string[] = [], current: string[] = [], original = new Map<number, string>();
+  let firstCh = new Int32Array(1), nCh = new Int32Array(1), maxCh = 1;
+  let glow = new Float32Array(1), target = new Float32Array(1);
+  const changed = () => changedIn(P);
+  const chText = (i: number) => chTextOf(P, i);
+  const chName = (i: number) => P.group(i);
+
+  // ---------- layout: one column per book or month, one block per chapter or email ----------
   let W = 0, H = 0, dpr = 1, side = true;
   let R = { x: 0, y: 0, w: 0, h: 0 };
   let colW = 12, cellH = 3, base = 0, labels = true;
   const headH = 18;
-
   const layout = () => {
     const zr = zone.getBoundingClientRect();
     const cr = box.getBoundingClientRect();
@@ -102,8 +154,6 @@ export async function initWall() {
   };
 
   // ---------- state ----------
-  const glow = new Float32Array(CH.length);
-  const target = new Float32Array(CH.length);
   let cites: Cite[] = [];
   let citedCh = new Set<number>();
   let hover = -1;
@@ -114,6 +164,7 @@ export async function initWall() {
 
   const draw = (now: number) => {
     raf = 0;
+    if (!P) return;
     let busy = false;
     if (scanT < 1) {
       scanT = Math.min(1, (now - scanStart) / SCAN_MS);
@@ -125,12 +176,14 @@ export async function initWall() {
     ctx.font = '10px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textBaseline = 'middle';
 
-    // testament labels
+    // section labels (testaments, or the Q3 loss on the Enron timeline)
     ctx.fillStyle = 'rgba(238,240,236,.45)';
-    ctx.fillText('OLD TESTAMENT · 39 BOOKS', R.x, R.y + 4);
-    ctx.fillText('NEW TESTAMENT · 27', R.x + 39 * colW, R.y + 4);
-    ctx.fillStyle = 'rgba(238,240,236,.12)';
-    ctx.fillRect(R.x + 39 * colW - 1, R.y + 12, 1, base - R.y - 12);
+    for (const [text, col] of P.heads) {
+      const tw = ctx.measureText(text).width;
+      ctx.fillText(text, Math.max(R.x, Math.min(R.x + col * colW, R.x + R.w - tw)), R.y + 4);
+    }
+    ctx.fillStyle = P.key === 'enron' ? 'rgba(255,107,87,.35)' : 'rgba(238,240,236,.12)';
+    ctx.fillRect(R.x + P.split * colW - 1, R.y + 12, 1, base - R.y - 12);
 
     const scanX = R.x + scanT * (R.w + 40) - 20;
     const bad = new Set(changed());
@@ -165,7 +218,7 @@ export async function initWall() {
         ctx.translate(R.x + b * colW + colW / 2 + 3, base + 5);
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = 'right';
-        ctx.fillText(ABBR[b], 0, 0);
+        ctx.fillText(P.abbr[b], 0, 0);
         ctx.restore();
       }
       ctx.restore();
@@ -212,7 +265,7 @@ export async function initWall() {
   };
 
   // ---------- rendering results ----------
-  const shortRef = (vi: number, vj = vi) => bible.ref(vi, vj).replace(/^(\d )?(\w{3})\w*/, (_m: string, n: string | undefined, b: string) => `${n || ''}${b}`);
+  const shortRef = (vi: number, vj = vi) => P.short(vi, vj);
   const verseText = (vi: number, vj: number) => bible.verses.slice(vi, vj + 1).map((v: { t: string }) => v.t).join(' ');
 
   // Highlight the verse words that matched the quote; show the words the quote left out.
@@ -254,11 +307,7 @@ export async function initWall() {
     return text.split(/(\s+)/).map((tok) => (words(tok).some((w) => t.has(w)) ? `<b>${esc(tok)}</b>` : esc(tok))).join('');
   };
 
-  const editedNote = (vi: number) => {
-    const ch = bible.verses[vi].ch;
-    const key = vi;
-    return original.has(key) ? `<span class="was">Logged as: “${esc(original.get(key)!)}”</span>` : '';
-  };
+  const editedNote = (vi: number) => (original.has(vi) ? `<span class="was">Logged as: “${esc(original.get(vi)!)}”</span>` : '');
 
   let lastQ = '';
   let lastMode: 'quote' | 'search' = 'quote';
@@ -273,7 +322,7 @@ export async function initWall() {
     if (lastMode === 'search') {
       const hits = lastResult as { vi: number }[];
       verdictEl.className = 'verdict info';
-      verdictEl.innerHTML = hits.length ? `<b>Keyword search</b> Top ${Math.min(4, hits.length)} of ${bible.verses.length.toLocaleString()} verses. No model wrote this; it's the raw evidence a model would cite.` : '<b>Nothing matched</b> Try a quote, or words like worry, forgive or love.';
+      verdictEl.innerHTML = hits.length ? `<b>Keyword search</b> Top ${Math.min(4, hits.length)} of ${bible.verses.length.toLocaleString()} ${P.units}. No model wrote this; it's the raw evidence a model would cite.` : '<b>Nothing matched</b> Try a quote, or different words.';
       hitsEl.innerHTML = hits.slice(0, 4).map((h) => li(h.vi, h.vi, `“${markTerms(bible.verses[h.vi].t, lastQ)}”`)).join('');
       return;
     }
@@ -281,13 +330,13 @@ export async function initWall() {
     const b = r.best;
     if (r.verdict === 'exact') {
       verdictEl.className = 'verdict ok';
-      verdictEl.innerHTML = `<b>✓ In the Bible, word for word</b> ${esc(bible.ref(b.vi, b.vj))}, World English Bible.`;
+      verdictEl.innerHTML = `<b>✓ In ${P.where}, word for word</b> ${esc(P.full(b.vi, b.vj))}, ${P.source}.`;
     } else if (r.verdict === 'close') {
       verdictEl.className = 'verdict warn';
-      verdictEl.innerHTML = `<b>≈ Misquoted</b> Close to ${esc(bible.ref(b.vi, b.vj))}, but the wording differs. <span class="q">“${markQuote(lastQ, b.qHit)}”</span>`;
+      verdictEl.innerHTML = `<b>≈ Misquoted</b> Close to ${esc(P.full(b.vi, b.vj))}, but the wording differs. <span class="q">“${markQuote(lastQ, b.qHit)}”</span>`;
     } else {
       verdictEl.className = 'verdict bad';
-      verdictEl.innerHTML = `<b>✕ Not in the Bible</b> No verse says this. The closest verses are below, so you can see what was searched.`;
+      verdictEl.innerHTML = `<b>✕ Not in ${P.where}</b> ${P.nothing} The closest matches are below, so you can see what was searched.`;
     }
     const rows: string[] = [];
     if (b && r.verdict !== 'none') rows.push(li(b.vi, b.vj, `“${markVerse(verseText(b.vi, b.vj), b.wHit)}”`, 'best'));
@@ -331,10 +380,10 @@ export async function initWall() {
     if (!SCAN_MS) requestAnimationFrame(() => placeWires(false));
     kick();
     const label = q.length > 24 ? q.slice(0, 23) + '…' : q;
-    await append(label, { q, mode: lastMode, verdict: lastResult.verdict, cites: cites.map((c) => [bible.ref(c.vi, c.vj), current[bible.verses[c.vi].ch]]) }, [...new Set(refs)]);
+    await append(label, { q, mode: lastMode, verdict: lastResult.verdict, cites: cites.map((c) => [P.full(c.vi, c.vj), current[bible.verses[c.vi].ch]]) }, P.key, [...new Set(refs)]);
     renderChain();
     updateTamper();
-    statusEl.textContent = `Checked against all ${bible.verses.length.toLocaleString()} verses in your browser. Logged as entry #${chain.length - 1}, chained to the hash before it.`;
+    statusEl.textContent = `Checked against all ${bible.verses.length.toLocaleString()} ${P.units} in your browser. Logged as entry #${chain.length - 1}, chained to the hash before it.`;
   };
 
   // ---------- tampering ----------
@@ -342,6 +391,8 @@ export async function initWall() {
   const flip = (t: string) => {
     const rules: [RegExp, string][] = [
       [/\bthe love of money\b/i, 'money'],
+      [/\bincredibly nervous\b/i, 'not at all nervous'],
+      [/\bhiding losses\b/i, 'reporting losses'],
       [/\bnot /i, ''],
       [/\bbefore destruction\b/i, 'before success'],
       [/\btruth\b/i, 'law'],
@@ -355,13 +406,13 @@ export async function initWall() {
     if (bad.length) { tamperBtn.textContent = 'Undo the edit'; tamperBtn.disabled = false; return; }
     const c = target0();
     tamperBtn.disabled = !c;
-    tamperBtn.textContent = c ? `Change one word in ${shortRef(c.vi)}` : 'Change one word in a cited verse';
+    tamperBtn.textContent = c ? `Change one word in ${shortRef(c.vi)}` : 'Change one word in a cited passage';
   };
   tamperBtn.addEventListener('click', async () => {
     if (changed().length) {
       for (const [vi, t] of original) { const v = bible.verses[vi]; v.t = t; CH[v.ch].vs[v.v - 1] = t; current[v.ch] = recorded[v.ch]; }
       original.clear();
-      statusEl.textContent = 'Edit undone. Every chapter hashes to what was logged again.';
+      statusEl.textContent = `Edit undone. Every ${P.groupWord} hashes to what was logged again.`;
     } else {
       const c = target0();
       if (!c) return;
@@ -372,7 +423,7 @@ export async function initWall() {
       current[v.ch] = await sha(chText(v.ch));
       glitchUntil.set(v.ch, performance.now() + (reduce ? 0 : 800));
       const used = chain.filter((e) => e.chs.includes(v.ch)).map((e) => '#' + e.i);
-      statusEl.textContent = `${chName(v.ch)} now hashes to ${current[v.ch].slice(0, 8)}, not the ${recorded[v.ch].slice(0, 8)} logged in entry #0. The log flags it, and every check that relied on it (${used.join(', ')}).`;
+      statusEl.textContent = `${chName(v.ch)} now hashes to ${current[v.ch].slice(0, 8)}, not the ${recorded[v.ch].slice(0, 8)} logged in entry #${evidenceEntry(P.key)?.i ?? 0}. The log flags it, and every check that relied on it (${used.join(', ')}).`;
     }
     render();
     renderChain();
@@ -383,8 +434,25 @@ export async function initWall() {
 
   // ---------- input ----------
   form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
-  document.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) =>
-    b.addEventListener('click', () => { input.value = b.dataset.ask!; run(b.dataset.ask!); }));
+  suggestEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ask]');
+    if (b) { input.value = b.dataset.ask!; run(b.dataset.ask!); }
+  });
+  const packBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pack]')];
+  let switching = false;
+  packBtns.forEach((b) => b.addEventListener('click', async () => {
+    const key = b.dataset.pack as PackKey;
+    if (switching || P?.key === key) return;
+    switching = true;
+    packBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    verdictEl.className = 'verdict';
+    verdictEl.textContent = key === 'enron' ? 'Loading 2,339 emails…' : 'Loading 31,098 verses…';
+    hitsEl.innerHTML = '';
+    wires.innerHTML = '';
+    try { await usePack(await loadPack(key)); }
+    catch { verdictEl.textContent = 'That document set could not load here. Try again in a moment.'; }
+    switching = false;
+  }));
   hitsEl.addEventListener('pointerover', (e) => {
     const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-ch]');
     const h = li ? +li.dataset.ch! : -1;
@@ -399,9 +467,8 @@ export async function initWall() {
     const k = Math.floor((base - y) / cellH);
     if (b < 0 || b >= NB || k < 0 || k >= nCh[b] || y > base) { tip.hidden = true; if (hover !== -1) { hover = -1; kick(); } return; }
     const i = firstCh[b] + k;
-    const c = CH[i];
-    const n = c.vs.filter(Boolean).length;
-    tip.innerHTML = `<b>${esc(chName(i))} · ${n} verses</b>${esc(c.vs[0].slice(0, 140))}${c.vs[0].length > 140 ? '…' : ''}`;
+    const body = P.tipBody(i) || '';
+    tip.innerHTML = `<b>${esc(P.tipHead(i))}</b>${esc(body.slice(0, 140))}${body.length > 140 ? '…' : ''}`;
     tip.hidden = false;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = `${Math.max(8, Math.min(W - tw - 8, x + 14))}px`;
@@ -410,12 +477,30 @@ export async function initWall() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; hover = -1; kick(); });
 
-  new ResizeObserver(() => { layout(); placeWires(false); kick(); }).observe(zone);
+  new ResizeObserver(() => { if (!P) return; layout(); placeWires(false); kick(); }).observe(zone);
+
+  // Switch the wall, the panel and the log to a document set.
+  async function usePack(p: Pack) {
+    P = p; bible = p.c; CH = p.c.chapters; NB = p.c.books.length;
+    recorded = p.recorded; current = p.current; original = p.original;
+    firstCh = new Int32Array(NB); nCh = new Int32Array(NB);
+    CH.forEach((c: { b: number }, i: number) => { if (!nCh[c.b]) firstCh[c.b] = i; nCh[c.b]++; });
+    maxCh = Math.max(...nCh);
+    glow = new Float32Array(CH.length); target = new Float32Array(CH.length);
+    cites = []; citedCh = new Set(); hover = -1; glitchUntil.clear();
+    $('#packMeta').textContent = p.meta;
+    $('#fp').textContent = p.fingerprint.slice(0, 12);
+    $('#askLabel').textContent = p.ask;
+    suggestEl.innerHTML = p.examples.map(([label, q]) => `<button type="button" data-ask="${esc(q)}">${esc(label)}</button>`).join('');
+    if (!evidenceEntry(p.key)) await append(`${bible.verses.length.toLocaleString()} ${p.units}`, { set: p.source, fingerprint: p.fingerprint }, p.key, [], true);
+    layout();
+    renderChain();
+    input.value = p.defaultQ;
+    await run(p.defaultQ);
+  }
 
   await document.fonts.load('10px "IBM Plex Mono"').catch(() => {});
-  layout();
-  renderChain();
+  const first = await loadPack('bible');
   zone.classList.add('ready');
-  input.value = DEFAULT_Q;
-  run(DEFAULT_Q);
+  await usePack(first);
 }
