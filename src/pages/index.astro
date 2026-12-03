@@ -98,31 +98,33 @@ const stops = [
         <a class="btn" href="#contact">Get in touch</a>
       </div>
     </div>
-    <aside class="note"><b>Note · why the hero is a live case file</b>Every AI résumé says "RAG, agents, evals." This shows the parts that make AI trustworthy, running for real: search over 300 messages from an invented construction dispute, citations wired to their sources, and a SHA-256 hash chain. Change a word in the evidence and the log catches it. Nothing here calls a server.</aside>
+    <aside class="note"><b>Note · why the hero checks quotes</b>Every AI résumé says "RAG, agents, evals." This shows the part that makes AI trustworthy: checking a claim against the source, word by word. The whole Bible (31,098 verses) loads into your tab, every quote is aligned against it, every check goes into a SHA-256 hash chain, and changing one word of scripture breaks the log. It's the same verification step my apps run on a model's output. Nothing here calls a server.</aside>
   </div>
   <div class="wallzone" id="wallzone">
     <canvas id="wall" aria-hidden="true"></canvas>
     <svg id="wires" aria-hidden="true"></svg>
     <div class="walltip" id="walltip" hidden></div>
     <div class="wrap wall-grid">
-      <section class="console" id="console" aria-label="Live demo: search a case file, cite sources, log every answer">
-        <div class="console-head"><span>Case file · 300 texts · synthetic</span><span>fingerprint <code id="fp">…</code></span></div>
+      <section class="console" id="console" aria-label="Live demo: check a quote against the whole Bible, with every check logged">
+        <div class="console-head"><span>The Bible · 31,098 verses · WEB</span><span>fingerprint <code id="fp">…</code></span></div>
         <form id="ask" class="ask">
-          <label for="askIn">Ask the evidence</label>
-          <div><input id="askIn" autocomplete="off" spellcheck="false" placeholder="Did the owner agree to pay for overtime?"><button type="submit">Search</button></div>
+          <label for="askIn">Is it really in the Bible?</label>
+          <div><input id="askIn" autocomplete="off" spellcheck="false" placeholder="Paste a quote, or ask a question"><button type="submit">Check</button></div>
         </form>
-        <div class="suggest" aria-label="Example questions">
-          <button type="button" data-ask="When was formal notice of delay sent?">Notice of delay</button>
-          <button type="button" data-ask="Why did the inspection fail?">Failed inspection</button>
-          <button type="button" data-ask="What happened with the steel delivery?">Steel delivery</button>
+        <div class="suggest" aria-label="Examples">
+          <button type="button" data-ask="God helps those who help themselves">God helps those who…</button>
+          <button type="button" data-ask="Pride goes before a fall">Pride goes before a fall</button>
+          <button type="button" data-ask="Be still, and know that I am God">Be still, and know…</button>
+          <button type="button" data-ask="What does it say about worry?">Ask about worry</button>
         </div>
-        <ol class="hits" id="hits" aria-live="polite"><li class="none">Loading 300 messages…</li></ol>
+        <div class="verdict" id="verdict" aria-live="polite">Loading 31,098 verses…</div>
+        <ol class="hits" id="hits"></ol>
         <div class="ledger">
-          <div class="ledger-head"><span>Hash-chained log</span><button type="button" id="tamper" disabled>Change one word in a cited message</button></div>
+          <div class="ledger-head"><span>Hash-chained log</span><button type="button" id="tamper" disabled>Change one word in a cited verse</button></div>
           <ol class="chain" id="chain"></ol>
           <p class="wstatus" id="wallStatus" aria-live="polite"></p>
         </div>
-        <p class="fine">Search, citations and hashing run in this tab. <a href="/lab/private-ai/">Have a model write the answer, also in your browser →</a></p>
+        <p class="fine">Matching, search and hashing run in this tab, with no model. <a href="/lab/private-ai/">Have a model build a full case, also in your browser →</a></p>
       </section>
     </div>
   </div>
@@ -142,7 +144,7 @@ const stops = [
       <h2 class="h2">Selected work</h2>
       <span class="eyebrow">Shipped, with real users</span>
     </div>
-    <aside class="note"><b>Note · how these three were picked</b>Out of about fifteen projects, these are the ones that shipped and have users. Each also shows a different way of making AI checkable: a hash chain, a citation check, and moving the model out of the request path entirely. CaseFlow's real data can't leave the firm, so its demo is a separate public build on invented messages.</aside>
+    <aside class="note"><b>Note · how these three were picked</b>Out of about fifteen projects, these are the ones that shipped and have users. Each also shows a different way of making AI checkable: a hash chain, a citation check, and moving the model out of the request path entirely. CaseFlow's real data can't leave the firm, so its demo is a separate public build on Enron email and the Bible.</aside>
 
     <article class="project" id="caseflow">
       <div>
@@ -161,10 +163,10 @@ const stops = [
             <dt>Problem</dt><dd>The firm was paying to have whole phone backups processed, then spending weeks reading years of texts by hand. Sending privileged evidence to a cloud AI wasn't an option.</dd>
             <dt>Build</dt><dd>Parsers load the extraction into SQLite with full-text search. A small local model answers questions, and every answer has to point at specific message IDs a lawyer can open.</dd>
             <dt>Trust</dt><dd>Every import, tag and answer is appended to a hash chain, so an edit after the fact is detectable. The model suggests; the lawyer decides what goes in the production.</dd>
-            <dt>Demo</dt><dd>The real cases can't be shown, so I built a public version on invented messages. A 2B model runs inside your browser tab, cites message IDs, strikes fake ones, and keeps a hash-chained log you can try to tamper with.</dd>
+            <dt>Demo</dt><dd>The real cases can't be shown, so I built a public version on Enron email and the Bible. A 2B model in your browser tab plans searches, reads the strongest sources and quotes them word for word. Code checks every quote and citation before the write-up, and everything goes into a hash-chained log.</dd>
           </dl>
         </details>
-        <div class="links"><a href="/lab/private-ai/" style="color:#ff9b85">Try it in your browser ↗</a><span class="mono" style="font-size:13px;color:var(--band-muted);font-weight:400;align-self:center">about a 1 GB one-time model download</span></div>
+        <div class="links"><a href="/lab/private-ai/" style="color:#ff9b85">Build a case from Enron email or the Bible, in your browser →</a><span class="mono" style="font-size:13px;color:var(--band-muted);font-weight:400;align-self:center">about a 1 GB one-time model download</span></div>
       </div>
       <div class="mock" aria-label="Illustration of CaseFlow's evidence chat">
         <div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><span>CASE · DEMO-0142</span><span style="color:#7a6e57">2,780 messages · 359 threads</span></div>

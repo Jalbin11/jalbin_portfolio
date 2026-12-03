@@ -1,111 +1,134 @@
-# Private evidence Q&A
+# Private case builder
 
-A browser-only demo. A small language model runs in the visitor's tab through WebGPU and answers questions about a set of text messages. Answers cite message IDs, the citations are checked against the evidence set, every exchange goes into a SHA-256 hash chain, and a counter reports how many network requests the page makes once the model is loaded.
+A browser-only demo. Pick a document set (Enron email, the Bible, or your own file) and say what you're trying to establish. A language model running in the tab through WebGPU searches every passage, reads the strongest sources one at a time, quotes them word for word and writes up the case. Code checks every quote against its source and every citation against the set. Everything is logged in a SHA-256 hash chain, and a counter shows how many network requests the page makes once it has loaded.
 
-It is a public, safe-to-share version of the ideas in CaseFlow. Nothing here uses real client data.
+It's a public version of the ideas in CaseFlow, running on public data.
 
 ## Run it
-
-On the portfolio it's served as static files at `/lab/private-ai/` (the page lives in `public/lab/private-ai/`; this README and `tools/` stay out of the build).
-
 
 ```bash
 npx serve public/lab/private-ai
 ```
 
-Then open the printed localhost URL. Any static file server works; there is no build step. Web Crypto and WebGPU both need a secure context, which `localhost` counts as. Over plain `http` on a LAN address, the log falls back to a bundled SHA-256 and WebGPU is usually unavailable, so the page runs in keyword mode.
+The page lives in `public/lab/private-ai/`; this README and `tools/` stay out of the build. Open the printed localhost URL. There's no build step; any static server works. In the portfolio site the same folder is served from `public/lab/private-ai/`, and the "← Jacob Albin" link goes to `/`.
 
-Add `?nogpu` to the URL to force keyword mode in a browser that has WebGPU.
+`?nogpu` forces search-only mode in a browser that has WebGPU.
 
-## What's in the folder
+## Where data goes
 
-| Path | What it is |
-| --- | --- |
-| `index.html`, `styles.css` | The page. No web fonts, no analytics, no other third-party assets. |
-| `js/app.js` | UI wiring, asking, rendering answers and the log. |
-| `js/llm.js` | WebLLM loader, model list, prompt. |
-| `js/evidence.js` | CSV parsing, column detection, BM25 search, context selection. |
-| `js/citations.js` | Finds `[M-0042]`-style citations and checks each one. |
-| `js/chain.js`, `js/sha256.js` | The hash-chained log. |
-| `js/netmeter.js` | The network counter. |
-| `data/synthetic-construction-delay.csv` | 300 invented text messages about a construction delay. |
-| `tools/make-evidence.mjs` | Regenerates the CSV (`node lab/private-ai/tools/make-evidence.mjs`, writes into `public/lab/private-ai/data/`). Seeded, so output is stable. |
-| `ping.txt` | Fetched by the "Test the counter" button. |
+- There's no server for this page beyond static files. Questions, answers and a visitor's own file are processed in the tab and never uploaded.
+- Network use is limited to downloads: the page, the document set (4.5 MB Enron, 9.3 MB Bible), the search model (34 MB) and the language model (1.1 GB or 2.4 GB). They're cached after the first visit.
+- `index.html` sets a Content-Security-Policy that lets the page connect only to itself, `cdn.jsdelivr.net`, `huggingface.co` and its file hosts (`*.huggingface.co`, `*.hf.co`), and `raw.githubusercontent.com`. The browser blocks any request to another host. `blob:` and `'wasm-unsafe-eval'` are allowed for scripts because ONNX Runtime and WebLLM load their WebAssembly that way; `eval` of strings is blocked. (Playwright's own injected `eval` was refused during testing, which is how I know.)
+- Limits: those hosts see the visitor's IP and which files were fetched. Browser extensions can read any page.
 
-## Model choice
+## How a case is built
 
-- **Runtime:** [WebLLM](https://github.com/mlc-ai/web-llm) `@mlc-ai/web-llm@0.2.88`, pinned, loaded from jsDelivr only when the visitor clicks "Load model".
-- **Default model:** `Qwen3.5-2B-q4f16_1-MLC` (Apache 2.0). Download is **about 1,090 MB**: 1,082.6 MB of weights and tokenizer files from Hugging Face plus a 7.4 MB compiled WebGPU kernel. WebLLM lists it at about 2.2 GB of GPU memory.
-- If the GPU lacks 16-bit float support, the matching `q4f32_1` build is used instead.
-- Thinking mode is turned off (`enable_thinking: false`), temperature is 0 and a mild repetition penalty (1.1) stops the model from repeating a sentence with a new citation each time.
+The model only does narrow jobs that a 2B model handles reliably. Code does the rest.
 
-Why Qwen3.5 2B: I tried the same five questions on three models that fit in about a gigabyte.
+1. **Plan** (model, JSON): three short search queries for and against the claim.
+2. **Search** (code): each query is embedded in the tab with BGE small and scored against every passage vector, a full scan with no approximation. That's merged with BM25 keyword ranking by reciprocal rank fusion. Results from all queries are merged per source. On the M3 test machine this takes about 100 ms for 4 queries over 10,768 passages.
+3. **Read** (model, JSON, one source at a time): for each of the top 12 sources (10 with the 4B model), copy the most important words verbatim, *then* judge the stance (supports, against, related, unrelated) and summarise in one line. Asking for the quote before the judgement made the 2B model far less likely to dismiss relevant sources.
+4. **Check** (code): each quote is matched against the source text. An exact match (ignoring case, curly quotes and spacing) is kept. If at least 85% of the words match, it's kept and marked "close to source wording". Anything else is set aside as not in the source and left out of the case. For the Bible, the verse reference is worked out from where the quote appears in the passage, so a finding can't point at a verse that doesn't contain it.
+5. **Write** (model, streamed): four to six sentences from the verified findings only, citing each one. The prompt's example citation is the first real finding, because a fixed example like "John 3:16" got copied and extended into made-up references.
+6. **Check citations** (code): every citation in the write-up is parsed and marked:
+   - **found:** exists, was among the findings, and the sentence shares words with it
+   - **weak:** exists and was a finding, but the sentence shares under a quarter of its content words (dashed)
+   - **outside:** exists but wasn't among the findings (dashed)
+   - **missing:** no such email, or a book or verse that doesn't exist. Struck through, Berean-style.
 
-| Model | Download | What happened |
-| --- | --- | --- |
-| Qwen2.5 1.5B Instruct | 886 MB | Often answered without citations, or cited the first ID in the list regardless of content. |
-| Qwen3 1.7B | 991 MB | Cited more often, but sometimes the wrong message, and once malformed an ID (`M-085`). |
-| Qwen3.5 2B | 1,090 MB | Cited the right message for most sentences (for example the May 1 "go ahead with Saturday crews" text, and all six April rain days). Still makes reasoning slips. |
+"Quick answer" skips steps 1, 3 and 4: it gives the model the top 10 sources and asks for a cited answer. "Search only" runs step 2 and shows the passages; nothing is written by a model, and it's the mode used when WebGPU isn't available.
 
-I also tried Qwen3.5 0.8B (455 MB) as a lighter option for phones. It cited the same unrelated message for two different questions, so it isn't offered. Models of 3B and up answer better, but the download passes 1.7 GB, which is a lot to ask of someone visiting a web page.
+## Where the evidence sits
 
-Sizes were measured from the Hugging Face file listings on 2026-12-03. After the first load the files sit in the browser's Cache Storage and later loads read from disk.
+Every case and search ends with a strip chart (`js/spread.js`, plain SVG, no library):
+- **Bible:** x runs from Genesis 1:1 to Revelation 22:21, with one band per book whose width is the book's verse count. Bars show where the search candidates came from, and dots mark the quotes used in the case (green supports, red points the other way, grey is context). A close-up row below gives each book that has matches an equal-width segment, so short letters like Galatians aren't squeezed, and places each dot by its verse position within the book.
+- **Enron and dated files:** the same chart as a timeline, one bar per month.
 
-## How an answer is produced
+Dots are keyboard-focusable and open their source.
 
-1. The question is matched against the messages with BM25 (light stemming, a small synonym list, and a boost for dates like "April 14").
-2. The top 16 hits, plus the reply that follows each of the top 6, are sorted by time and sent to the model with a short system prompt. Each question is answered on its own; there is no chat history. Context is capped at about 9,000 characters to stay inside the model's 4,096-token window.
-3. The model's output is scanned for message IDs (`[M-0042]`, `M-42`, `(M-0042)` and lists like `[M-1, M-2]` are all recognised). Each one is marked:
-   - **found:** the message exists, the model was shown it, and the sentence shares words with it. Click to open it with its neighbours.
-   - **weak:** the message exists and was shown, but the sentence shares fewer than a quarter of its content words with it. Dashed border.
-   - **outside:** the message exists but wasn't among the messages the model was shown. Dashed border.
-   - **missing:** no message has that ID. Struck through.
+## Document sets
 
-   The word-overlap check is simple on purpose. It catches a citation pointing at an unrelated message. It doesn't catch a sentence that uses the right message's words to say something the message doesn't say, so the answer still needs reading against the sources.
-4. An answer with no citations gets a note saying nothing in it is backed by a message.
+| Set | Source | Size | Built by |
+| --- | --- | --- | --- |
+| Enron email | Enron corpus released by FERC in 2003, via `huggingface.co/datasets/corbt/enron-emails` | 2,339 emails, 4,531 passages, 4.5 MB | `tools/build-enron.mjs` |
+| Bible | World English Bible (public domain), `ebible.org` `engwebp_vpl.zip` | 31,098 verses, 10,768 three-verse passages, 9.3 MB | `tools/build-bible.mjs` |
+| Your file | CSV (one entry per row) or text (one per paragraph), up to 3,000 entries | indexed in the tab | `FilePack` in `js/packs.js` |
 
-Without WebGPU, step 2 is skipped and the page lists the closest matching messages instead, clearly labelled as keyword search. The citation checks and the log work the same way.
+**Enron selection.** From 517,401 emails: dedupe, keep June 2000 to January 2002, keep only mail sent from `@enron.com` to 25 or fewer recipients, drop newsletters and digests, and drop anything matching a personal-topic filter (family, medical, dating and similar). Then score each email by term matches. Specific terms (Raptor, LJM, Chewco, Fastow, Watkins, Death Star and others) count 3 and general ones (FERC, Dynegy, downgrade and others) count 1. The 839 on-topic emails (score 3 or more) are kept with 1,500 randomly sampled ordinary business emails, so the model has to find the story. Quoted reply chains and Lotus Notes routing lines are stripped, phone and SSN-like numbers are masked, and bodies are capped at 2,500 characters.
 
-## What's measured, and how
+**Embeddings.** `tools/embed.mjs` embeds passages with `Xenova/bge-small-en-v1.5` (q8 ONNX, CLS pooling, normalised) using transformers.js in Node. It stores them as int8 (×127) in `vectors.bin`, with `passages.json` mapping each row to a source. Queries are embedded in the browser by the same model with BGE's query prefix. Enron took 110 s and the Bible 132 s on the M3.
 
-**Network counter.** `js/netmeter.js` subscribes to `PerformanceObserver({ type: "resource", buffered: true })`, which receives an entry for every fetch, XHR, script, stylesheet, image and font the page requests. The page marks a "ready" moment when the model finishes loading (or, in a browser without WebGPU, when the evidence is loaded). The big number is the count of entries that started after that mark. Requests before it are listed by host under "Before that".
+To rebuild:
 
-Things done to keep that number honest:
-- The engine runs on the main thread, not in a Web Worker, because a worker's requests go to the worker's own performance timeline and the page couldn't see them.
-- The sample CSV is fetched at page load, so loading it later doesn't count.
-- No web fonts (a late font request would show up) and the favicon is a `data:` URL.
-- "Test the counter" fetches `ping.txt` with `cache: "no-store"` so a visitor can watch the count go up.
+```bash
+cd lab/private-ai/tools && npm i hyparquet@1.8.0 hyparquet-compressors@1.0.0 @huggingface/transformers@4.3.2
+node build-enron.mjs <dir with part0..2.parquet> ../../../public/lab/private-ai/data/enron && node embed.mjs ../../../public/lab/private-ai/data/enron
+node build-bible.mjs <engwebp_vpl.txt> ../../../public/lab/private-ai/data/bible && node embed.mjs ../../../public/lab/private-ai/data/bible
+```
 
-What it doesn't cover: requests made by browser extensions, the browser's own background traffic, and reads from Cache Storage (which aren't network requests). WebSocket traffic isn't recorded by Resource Timing, though the page opens none.
+## Models
 
-**Log.** Each entry stores `prev` (the previous entry's hash) and `hash = SHA-256(canonical JSON of {index, time, kind, data, prev})`. The first entry records the evidence file's SHA-256. The UI lets you:
-- **Edit** an entry's answer text. Its stored hash no longer matches its contents and every later entry is marked as following a broken entry.
-- **Recompute its hash**, the way someone hiding an edit would. Now the next entry's `prev` no longer matches, so the break moves down the chain. If you reseal everything, the head no longer matches the head recorded at the last append, which stands in for a copy kept somewhere the log's keeper can't edit.
-- **Download** the log as JSON.
+| | Download | GPU memory | Sources read per case |
+| --- | --- | --- | --- |
+| Qwen3.5 2B (`Qwen3.5-2B-q4f16_1-MLC`), default | 1,090 MB | about 2.2 GB | 12 |
+| Qwen3.5 4B (`Qwen3.5-4B-q4f16_1-MLC`) | 2,398 MB | about 3.9 GB | 10 |
+| BGE small en v1.5 (search) | 34 MB | runs on WebAssembly | |
 
-**Timing.** Each answer shows time to first word, total time, tokens and tokens per second, taken from `performance.now()` and the engine's usage report. The model load time is shown under the progress bar.
+The language model runs through WebLLM `0.2.88` and the search model through transformers.js `4.3.2`, both pinned and loaded from jsDelivr. Thinking mode is off, temperature is 0 and the repetition penalty is 1.1. The `q4f32_1` builds are used when the GPU lacks 16-bit floats. Sizes come from the Hugging Face file listings on 2026-12-03. The 4B option hasn't been timed yet.
+
+Earlier versions tried Qwen2.5 1.5B, Qwen3 1.7B and Qwen3.5 0.8B. All three cited the wrong messages too often to be useful.
+
+## What's measured
+
+- **Network counter:** `PerformanceObserver` on `resource` entries. The page marks a "ready" moment when the document set loads, and again when the language model loads. The big number is requests started after the latest mark. Earlier requests are listed by host. The engine runs on the main thread, since requests made from a Web Worker wouldn't appear in the page's timeline. There are no web fonts, and the favicon is a `data:` URL. "Test the counter" fetches `ping.txt` to show the count moving.
+- **Log:** each entry stores `prev` and `hash = SHA-256(canonical JSON of {index, time, kind, data, prev})`. The first entry records the SHA-256 of the document set. Editing an entry breaks the chain at that entry. "Recompute its hash" moves the break to the next entry, and resealing everything still differs from the head recorded at the last append.
+- **Timing:** shown on each result, from `performance.now()`.
 
 ## Measured results
 
-Test machine: Apple M3 Mac, macOS 14.6, Chromium 156 with WebGPU and shader-f16, home broadband. Sample evidence set. Measured 2026-12-03.
+Apple M3 Mac, macOS 14.6, Chromium 156 with WebGPU, home broadband, 2026-12-03.
 
-| Qwen3.5 2B | |
+| | |
 | --- | --- |
-| Download | about 1,090 MB |
-| Load, first visit (download + compile) | 41.0 s |
-| Load, from cache | 1.9 s |
-| First answer, time to first word | 3.4 s |
-| First answer, total | 6.9 s (69 tokens, about 10 tokens/s) |
-| Requests after the model loaded, across three answers | 0 |
+| Qwen3.5 2B download and first load | 41 s |
+| Qwen3.5 2B load from cache | 2.4 s |
+| Document set + search model, first load (WebKit, cold) | 12 s |
+| Document set, cached | 0.4 to 0.7 s |
+| Search, all passages, one query | 30 ms (Bible), 70 ms (Enron) |
+| Enron case: "Raptor deals used to keep investment losses off the books" | 76 s; 12 read, 12 quotes verified, 0 set aside |
+| Bible case: "salvation by grace through faith, not works" | 58 s; 12 read, 12 quotes verified; write-up 6 citations, 5 found, 1 weak |
+| Requests after loading, across all of the above | 0 |
 
-The time to first word is mostly the model reading the roughly 1,500-token prompt (the question plus about 20 messages). Your numbers will depend on connection speed and GPU.
+Per source, reading takes 3 to 6 seconds with the 2B model.
 
-In keyword mode (`?nogpu`), answers take a few milliseconds and the counter also stayed at 0.
+Example findings it produced, all verified against the source:
+- E-00736 (2000-12-12): "Enron's Catalytica investment is part of the raptor structure so that the impact is on raptor capacity rather than earnings."
+- E-02294 (2002-01-16, the text of Sherron Watkins' letter): "We have recognized over $550 million of fair value gains on stocks via our swaps with Raptor."
+- Ephesians 2:8: "for by grace you have been saved through faith, and that not of yourselves; it is the gift of God,"
 
-Browsers checked: Chromium 156 with WebGPU (full model path, desktop and 375 px wide), and WebKit 18.2 through Playwright at 390 px wide, which has no WebGPU and runs the keyword path with no script errors. The WebKit run stands in for Safari; a pass in Safari itself, desktop and iPhone, is still worth doing before linking the page.
+Known weaknesses: the 2B model sometimes labels a source's stance wrongly (it called Romans 11:6 "against"), and its write-ups can overstate. Every quote and citation is checked, but the reasoning that connects them isn't, which is why the sources are one click away.
 
-## Privacy and data
+## Browsers checked
 
-- The sample set is synthetic. Every person, company and event in it is invented, and the first message says so.
-- A visitor's own CSV is read with `FileReader` in the tab and never uploaded.
-- The only third-party hosts the page contacts are jsDelivr (the WebLLM library), Hugging Face (model files) and raw.githubusercontent.com (the compiled kernel), and only after "Load model" is clicked.
+- Chromium 156 with WebGPU: every mode on both sets, desktop width.
+- WebKit 18.2 through Playwright at 390 px wide (stands in for Safari without WebGPU): search on both sets, the fake reference struck, sources open, CSP active with no errors, counter at 0, no horizontal scroll.
+- Not yet checked: Safari itself with WebGPU (Safari 26), and iPhone.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `styles.css` | The page, with the Content-Security-Policy |
+| `js/app.js` | UI wiring |
+| `js/casebuilder.js` | Plan, search, read, check, write |
+| `js/packs.js` | Loading sets, citation formats, quote checking, showing sources |
+| `js/search.js` | Vector scan + BM25 + fusion |
+| `js/spread.js` | "Where the evidence sits" chart |
+| `js/embed.js` | Search model in the browser |
+| `js/llm.js` | WebLLM loader and model list |
+| `js/citations.js` | Citation parsing and checks |
+| `js/chain.js`, `js/sha256.js` | Hash-chained log |
+| `js/netmeter.js` | Network counter |
+| `js/evidence.js` | CSV parsing and tokenizer |
+| `data/enron`, `data/bible` | `docs.json`, `passages.json`, `vectors.bin` |
+| `tools/` | Build scripts for the sets and embeddings |

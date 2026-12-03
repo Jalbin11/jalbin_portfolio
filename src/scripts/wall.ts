@@ -1,24 +1,22 @@
-// The evidence wall in the hero. Everything here runs in the visitor's tab:
-// BM25 search over 300 synthetic messages (the same code the lab demo uses),
-// a SHA-256 per message, and a hash-chained log of every query. "Change one
-// word" edits a cited message so you can watch the log catch it.
+// The hero: the whole Bible as a skyline, one column per book, one block per
+// chapter. Everything runs in the visitor's tab with no model and no server:
+// quote checking (exact, misquoted or not in the Bible) and keyword search over
+// 31,098 verses, a SHA-256 per chapter, and a hash-chained log of every check.
+// "Change one word" edits a verse so you can watch the log catch it.
 
-type Msg = { id: string; time: string; from: string; to: string; text: string };
-type Hit = { message: Msg; score: number; pos: number };
-type Entry = { i: number; kind: 'evidence' | 'query'; label: string; ids: string[]; prev: string; hash: string };
+import { Bible, isQuestion, words } from './biblesearch.js';
 
-const LAB = '/lab/private-ai';
-const DEFAULT_Q = 'Did the owner agree to pay for overtime?';
+type Entry = { i: number; label: string; chs: number[]; prev: string; hash: string };
+type Cite = { vi: number; vj: number; role: 'best' | 'hit' };
+
+const DEFAULT_Q = 'Money is the root of all evil';
 const AMBER = [255, 194, 14];
 const RED = [255, 107, 87];
-const SENDER = ['#ffc20e', '#7cd4a6', '#9fbaff', '#ff8a6b', '#c9a2ff', '#5fd0d8', '#e8dc7a'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const GLYPHS = '#$%&*+=<>?/\\|[]{}01';
+const GREEN = [76, 201, 143];
+const ABBR = 'Gen Exo Lev Num Deu Jos Jdg Rut 1Sa 2Sa 1Ki 2Ki 1Ch 2Ch Ezr Neh Est Job Psa Pro Ecc Sng Isa Jer Lam Eze Dan Hos Joe Amo Oba Jon Mic Nah Hab Zep Hag Zec Mal Mat Mar Luk Joh Act Rom 1Co 2Co Gal Eph Phi Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jam 1Pe 2Pe 1Jo 2Jo 3Jo Jud Rev'.split(' ');
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const fmtDate = (t: string) => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}` : t; };
-const short = (from: string) => from.replace(/\s*\(.*\)$/, '');
 
 export async function initWall() {
   const zone = $('#wallzone');
@@ -27,6 +25,7 @@ export async function initWall() {
   const box = $('#console');
   const form = $<HTMLFormElement>('#ask');
   const input = $<HTMLInputElement>('#askIn');
+  const verdictEl = $('#verdict');
   const hitsEl = $('#hits');
   const chainEl = $('#chain');
   const tamperBtn = $<HTMLButtonElement>('#tamper');
@@ -35,51 +34,48 @@ export async function initWall() {
   const ctx = canvas.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const [ev, sh] = await Promise.all([
-    import(/* @vite-ignore */ `${LAB}/js/evidence.js`),
-    import(/* @vite-ignore */ `${LAB}/js/sha256.js`),
-  ]);
-  const csv = await fetch(`${LAB}/data/synthetic-construction-delay.csv`).then((r) => r.text());
-  const messages: Msg[] = ev.toMessages(ev.parseCSV(csv)).messages;
-  const index = new ev.Index(messages);
-  const sha: (s: string) => Promise<string> = sh.sha256Hex;
-  const N = messages.length;
+  const data = await fetch('/data/bible-web.json').then((r) => r.json());
+  const bible = new Bible(data);
+  const CH = bible.chapters;
+  const NB = bible.books.length;
+  const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const chText = (i: number) => JSON.stringify([bible.books[CH[i].b], CH[i].c, CH[i].vs]);
 
   // ---------- fingerprints ----------
-  const key = (m: Msg) => JSON.stringify([m.id, m.time, m.from, m.to, m.text]);
-  const originalText = messages.map((m) => m.text);
-  const recorded = await Promise.all(messages.map((m) => sha(key(m))));
+  const recorded = await Promise.all(CH.map((_: unknown, i: number) => sha(chText(i))));
   const current = recorded.slice();
+  const original = new Map<number, string>();
   const fingerprint = await sha(recorded.join(''));
   $('#fp').textContent = fingerprint.slice(0, 12);
+  const chName = (i: number) => `${bible.books[CH[i].b]} ${CH[i].c}`;
 
   const chain: Entry[] = [];
-  const append = async (kind: Entry['kind'], label: string, payload: unknown, ids: string[]) => {
+  const append = async (label: string, payload: unknown, chs: number[]) => {
     const prev = chain.length ? chain[chain.length - 1].hash : '0'.repeat(64);
-    const hash = await sha(JSON.stringify({ i: chain.length, kind, payload, prev }));
-    chain.push({ i: chain.length, kind, label, ids, prev, hash });
+    const hash = await sha(JSON.stringify({ i: chain.length, payload, prev }));
+    chain.push({ i: chain.length, label, chs, prev, hash });
   };
-  await append('evidence', `${N} messages`, { fingerprint }, []);
-
-  const changed = () => messages.filter((_, i) => current[i] !== recorded[i]).map((m) => m.id);
+  await append(`${bible.verses.length.toLocaleString()} verses`, { fingerprint }, []);
+  const changed = () => CH.filter((_: unknown, i: number) => current[i] !== recorded[i]).map((c: { i: number }) => c.i);
 
   const renderChain = () => {
     const bad = new Set(changed());
     chainEl.innerHTML = chain.slice(-4).map((e) => {
-      const hit = e.kind === 'evidence' ? [...bad] : e.ids.filter((id) => bad.has(id));
+      const hit = e.i === 0 ? [...bad] : e.chs.filter((c) => bad.has(c));
       const ok = hit.length === 0;
-      const why = ok ? '✓ matches' : e.kind === 'evidence' ? `✕ ${hit[0]} changed` : `✕ cites ${hit[0]}`;
+      const why = ok ? '✓ matches' : e.i === 0 ? `✕ ${chName(hit[0])} changed` : `✕ relied on ${chName(hit[0])}`;
       return `<li class="blk${ok ? '' : ' broken'}"><b>#${e.i}</b><span>${esc(e.label)}</span><code>${e.hash.slice(0, 8)}</code><small>prev ${e.prev.slice(0, 8)}</small><em>${why}</em></li>`;
     }).join('');
   };
 
-  // ---------- layout ----------
-  const senders = new Map<string, string>();
-  messages.forEach((m) => { if (!senders.has(m.from)) senders.set(m.from, SENDER[senders.size % SENDER.length]); });
-  let W = 0, H = 0, dpr = 1;
+  // ---------- layout: one column per book, one block per chapter ----------
+  const firstCh = new Int32Array(NB), nCh = new Int32Array(NB);
+  CH.forEach((c: { b: number }, i: number) => { if (!nCh[c.b]) firstCh[c.b] = i; nCh[c.b]++; });
+  const maxCh = Math.max(...nCh);
+  let W = 0, H = 0, dpr = 1, side = true;
   let R = { x: 0, y: 0, w: 0, h: 0 };
-  let side = true, fs = 10, charW = 6, lineH = 14, colW = 120, rows = 1, cols = 1, headH = 22;
-  let offY = 0, offFrom = 0, offTo = 0;
+  let colW = 12, cellH = 3, base = 0, labels = true;
+  const headH = 18;
 
   const layout = () => {
     const zr = zone.getBoundingClientRect();
@@ -89,36 +85,30 @@ export async function initWall() {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     wires.setAttribute('viewBox', `0 0 ${W} ${H}`);
     side = cr.left - zr.left > W * 0.4;
-    R = side
-      ? { x: innerWidth >= 1360 ? 104 : 18, y: 18, w: cr.left - zr.left - (innerWidth >= 1360 ? 138 : 52), h: H - 36 }
-      : { x: 14, y: 10, w: W - 28, h: cr.top - zr.top - 24 };
-    fs = side ? 10 : 9.5;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = `${fs}px "IBM Plex Mono", ui-monospace, monospace`;
-    charW = ctx.measureText('M').width;
-    cols = Math.max(1, Math.floor(R.w / (side ? 112 : 104)));
-    rows = Math.ceil(N / cols);
-    lineH = Math.min(16, (R.h - headH) / rows);
-    if (lineH < 11.5) lineH = side ? 11.5 : 13;
-    colW = R.w / cols;
+    const left = side && innerWidth >= 1360 ? 104 : side ? 24 : 14;
+    R = side ? { x: left, y: 20, w: cr.left - zr.left - left - 40, h: Math.min(H - 40, 620) } : { x: 14, y: 10, w: W - 28, h: cr.top - zr.top - 24 };
+    if (side) R.y = Math.max(20, (H - R.h) / 2);
+    colW = R.w / NB;
+    labels = colW >= 10;
+    const labelH = labels ? 30 : 6;
+    base = R.y + R.h - labelH;
+    cellH = Math.max(1.2, (base - R.y - headH) / maxCh);
   };
-  const cellX = (i: number) => R.x + Math.floor(i / rows) * colW;
-  const cellY = (i: number) => R.y + headH + (i % rows) * lineH - offY;
-  const maxOff = () => Math.max(0, headH + rows * lineH - R.h);
-  const label = (i: number) => {
-    const m = messages[i];
-    const t = `${m.id.slice(2)} ${m.text}`;
-    const n = Math.max(4, Math.floor((colW - 16) / charW));
-    return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  const cellRect = (i: number) => {
+    const c = CH[i];
+    const k = i - firstCh[c.b];
+    const gap = colW > 7 ? 2.5 : 1;
+    return { x: R.x + c.b * colW + gap / 2, y: base - (k + 1) * cellH, w: colW - gap, h: Math.max(1, cellH - (cellH > 3 ? 0.8 : 0.3)) };
   };
 
   // ---------- state ----------
-  const glow = new Float32Array(N);
-  const target = new Float32Array(N);
-  let cited: number[] = [];
+  const glow = new Float32Array(CH.length);
+  const target = new Float32Array(CH.length);
+  let cites: Cite[] = [];
+  let citedCh = new Set<number>();
   let hover = -1;
   let scanT = 1, scanStart = 0;
-  const SCAN_MS = reduce ? 0 : 1100;
+  const SCAN_MS = reduce ? 0 : 1200;
   const glitchUntil = new Map<number, number>();
   let raf = 0;
 
@@ -128,184 +118,263 @@ export async function initWall() {
     if (scanT < 1) {
       scanT = Math.min(1, (now - scanStart) / SCAN_MS);
       busy = scanT < 1;
-      const e = 1 - Math.pow(1 - scanT, 3);
-      offY = offFrom + (offTo - offFrom) * e;
       if (!busy) placeWires(true);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.font = `${fs}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.font = '10px "IBM Plex Mono", ui-monospace, monospace';
     ctx.textBaseline = 'middle';
 
-    // column headers: the date each column starts on
-    ctx.fillStyle = 'rgba(238,240,236,.42)';
-    for (let c = 0; c < cols; c++) {
-      const m = messages[c * rows];
-      if (m) ctx.fillText(fmtDate(m.time).toUpperCase(), R.x + c * colW + 9, R.y + 6);
-    }
-    ctx.save();
-    ctx.beginPath(); ctx.rect(R.x - 4, R.y + headH - 6, R.w + 8, R.h - headH + 6); ctx.clip();
+    // testament labels
+    ctx.fillStyle = 'rgba(238,240,236,.45)';
+    ctx.fillText('OLD TESTAMENT · 39 BOOKS', R.x, R.y + 4);
+    ctx.fillText('NEW TESTAMENT · 27', R.x + 39 * colW, R.y + 4);
+    ctx.fillStyle = 'rgba(238,240,236,.12)';
+    ctx.fillRect(R.x + 39 * colW - 1, R.y + 12, 1, base - R.y - 12);
 
     const scanX = R.x + scanT * (R.w + 40) - 20;
-    const tampered = new Set(changed());
-    for (let i = 0; i < N; i++) {
-      const y = cellY(i) + lineH / 2;
-      if (y < R.y + headH - lineH || y > R.y + R.h + lineH) continue;
-      const x = cellX(i);
-      const passed = x < scanX;
-      const g = passed ? (glow[i] += (target[i] - glow[i]) * 0.35) : glow[i];
+    const bad = new Set(changed());
+    for (let i = 0; i < CH.length; i++) {
+      const r = cellRect(i);
+      const passed = r.x < scanX;
+      const g = passed ? (glow[i] += (target[i] - glow[i]) * 0.3) : glow[i];
       if (Math.abs(target[i] - glow[i]) > 0.01) busy = true;
-      const isCited = cited.includes(i);
-      const isBad = tampered.has(messages[i].id);
-      let text = label(i);
+      const isCited = citedCh.has(i) && passed;
       const gu = glitchUntil.get(i);
-      if (gu && now < gu) {
-        busy = true;
-        text = text.replace(/[^\s]/g, (ch) => (Math.random() < 0.45 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : ch));
+      const glitch = gu !== undefined && now < gu;
+      if (glitch) busy = true;
+      let fill: string;
+      if (bad.has(i)) fill = `rgba(${RED},${glitch && Math.random() < 0.5 ? 0.3 : 0.95})`;
+      else if (isCited || i === hover) fill = i === hover && !isCited ? 'rgba(255,255,255,.75)' : '#ffffff';
+      else if (g > 0.02) fill = `rgba(${AMBER},${0.25 + 0.75 * g})`;
+      else fill = 'rgba(238,240,236,.16)';
+      ctx.fillStyle = fill;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      if (isCited) {
+        ctx.strokeStyle = `rgba(${bad.has(i) ? RED : AMBER},.95)`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4);
       }
-      if ((isCited && passed) || i === hover) {
-        const c = isBad ? RED : AMBER;
-        ctx.fillStyle = `rgba(${c},${i === hover ? 0.24 : 0.14})`;
-        ctx.fillRect(x + 2, y - lineH / 2 + 0.5, colW - 8, lineH - 1);
-        ctx.strokeStyle = `rgba(${c},.85)`;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x + 2.5, y - lineH / 2 + 1, colW - 9, lineH - 2);
+    }
+    if (labels) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(238,240,236,.42)';
+      ctx.font = '9px "IBM Plex Mono", ui-monospace, monospace';
+      for (let b = 0; b < NB; b++) {
+        ctx.save();
+        ctx.translate(R.x + b * colW + colW / 2 + 3, base + 5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'right';
+        ctx.fillText(ABBR[b], 0, 0);
+        ctx.restore();
       }
-      ctx.fillStyle = senders.get(messages[i].from)!;
-      ctx.globalAlpha = 0.35 + 0.65 * g;
-      ctx.fillRect(x + 5, y - 2, 3, 4);
-      ctx.globalAlpha = 1;
-      if (isBad) ctx.fillStyle = `rgba(${RED},.95)`;
-      else if (isCited && passed) ctx.fillStyle = '#ffffff';
-      else if (g > 0.02) ctx.fillStyle = `rgba(${AMBER},${0.25 + 0.75 * g})`;
-      else ctx.fillStyle = 'rgba(238,240,236,.17)';
-      ctx.fillText(text, x + 12, y + 0.5);
+      ctx.restore();
     }
     if (scanT < 1) {
-      const grad = ctx.createLinearGradient(scanX - 60, 0, scanX + 4, 0);
+      const grad = ctx.createLinearGradient(scanX - 70, 0, scanX + 4, 0);
       grad.addColorStop(0, 'rgba(255,194,14,0)');
-      grad.addColorStop(1, 'rgba(255,194,14,.22)');
+      grad.addColorStop(1, 'rgba(255,194,14,.2)');
       ctx.fillStyle = grad;
-      ctx.fillRect(scanX - 60, R.y + headH - 6, 64, R.h);
+      ctx.fillRect(scanX - 70, R.y + 12, 74, base - R.y - 12);
       ctx.fillStyle = 'rgba(255,194,14,.9)';
-      ctx.fillRect(scanX, R.y + headH - 6, 1.5, R.h);
+      ctx.fillRect(scanX, R.y + 12, 1.5, base - R.y - 12);
     }
-    ctx.restore();
     if (busy) kick();
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
-  // ---------- wires from results to the wall ----------
+  // ---------- wires ----------
   const placeWires = (animate: boolean) => {
     const zr = zone.getBoundingClientRect();
-    const tampered = new Set(changed());
-    const paths: string[] = [];
-    hitsEl.querySelectorAll<HTMLElement>('li[data-pos]').forEach((li) => {
-      const i = +li.dataset.pos!;
+    const bad = new Set(changed());
+    const out: string[] = [];
+    hitsEl.querySelectorAll<HTMLElement>('li[data-ch]').forEach((li) => {
+      const i = +li.dataset.ch!;
+      const r = cellRect(i);
       const chip = li.querySelector('.cchip')!.getBoundingClientRect();
-      const y1 = cellY(i) + lineH / 2;
-      if (y1 < R.y + headH - 4 || y1 > R.y + R.h) return;
-      const x1 = cellX(i) + colW - 6;
       const x2 = chip.left - zr.left - 4, y2 = chip.top - zr.top + chip.height / 2;
+      const x1 = r.x + r.w + 2, y1 = r.y + r.h / 2;
       const d = side
-        ? `M${x1},${y1} C${x1 + (x2 - x1) * 0.5},${y1} ${x2 - (x2 - x1) * 0.5},${y2} ${x2},${y2}`
-        : `M${cellX(i) + colW / 2},${y1 + lineH / 2} C${cellX(i) + colW / 2},${y1 + (y2 - y1) * 0.5} ${x2 - 30},${y2} ${x2},${y2}`;
-      const bad = tampered.has(messages[i].id);
-      paths.push(`<path class="wire${bad ? ' bad' : ''}${i === hover ? ' hot' : ''}" d="${d}"/><circle class="wdot${bad ? ' bad' : ''}" cx="${x2}" cy="${y2}" r="2.5"/>`);
+        ? `M${x1},${y1} C${x1 + (x2 - x1) * 0.55},${y1} ${x2 - (x2 - x1) * 0.45},${y2} ${x2},${y2}`
+        : `M${r.x + r.w / 2},${r.y} C${r.x + r.w / 2},${y1 + (y2 - y1) * 0.5} ${x2 - 30},${y2} ${x2},${y2}`;
+      const cls = bad.has(i) ? ' bad' : li.classList.contains('miss') ? ' dim' : '';
+      out.push(`<path class="wire${cls}${i === hover ? ' hot' : ''}" d="${d}"/><circle class="wdot${cls}" cx="${x2}" cy="${y2}" r="2.5"/>`);
     });
-    wires.innerHTML = paths.join('');
+    wires.innerHTML = out.join('');
     if (animate && !reduce) wires.querySelectorAll<SVGPathElement>('path').forEach((p, k) => {
       const len = p.getTotalLength();
       p.style.strokeDasharray = `${len}`;
       p.style.strokeDashoffset = `${len}`;
       p.getBoundingClientRect();
-      p.style.transition = `stroke-dashoffset .7s cubic-bezier(.2,.7,.2,1) ${k * 0.08}s`;
+      p.style.transition = `stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1) ${k * 0.08}s`;
       p.style.strokeDashoffset = '0';
     });
   };
 
-  // ---------- results ----------
-  const renderHits = (q: string, hits: Hit[]) => {
-    const terms = new Set<string>(ev.tokenize(q));
-    const tampered = new Set(changed());
-    hitsEl.innerHTML = hits.length ? hits.map((h) => {
-      const i = h.pos, m = h.message, bad = tampered.has(m.id);
-      const words = m.text.split(/(\s+)/).map((w) => {
-        const t = ev.tokenize(w)[0];
-        return t && terms.has(t) ? `<mark>${esc(w)}</mark>` : esc(w);
-      }).join('');
-      const body = bad
-        ? `<span class="edited">${esc(m.text)}</span><span class="was">Logged as: “${esc(originalText[i])}”</span>`
-        : `“${words}”`;
-      return `<li data-pos="${i}"${bad ? ' class="bad"' : ''}><span class="cchip">${m.id}</span><div><span class="meta">${fmtDate(m.time)} · ${esc(short(m.from))}</span><p>${body}</p></div></li>`;
-    }).join('') : '<li class="none">No messages match. Try words like overtime, notice, steel or inspection.</li>';
+  // ---------- rendering results ----------
+  const shortRef = (vi: number, vj = vi) => bible.ref(vi, vj).replace(/^(\d )?(\w{3})\w*/, (_m: string, n: string | undefined, b: string) => `${n || ''}${b}`);
+  const verseText = (vi: number, vj: number) => bible.verses.slice(vi, vj + 1).map((v: { t: string }) => v.t).join(' ');
+
+  // Highlight the verse words that matched the quote; show the words the quote left out.
+  // Up to three words just before the match count as left out too ("the love of"
+  // in "the love of money"), unless a sentence ends in between.
+  const markVerse = (text: string, wHit: boolean[]) => {
+    const toks = text.split(/(\s+)/);
+    const idx: number[] = [];
+    let k = 0;
+    for (const tok of toks) { idx.push(k); if (tok.trim()) k += words(tok).length; }
+    const first = wHit.indexOf(true), last = wHit.lastIndexOf(true);
+    let lead = first;
+    for (let t = toks.findIndex((_, j) => idx[j] === first && toks[j].trim()) - 1; t >= 0 && first - lead < 3; t--) {
+      if (!toks[t].trim()) continue;
+      if (/[.;:!?]["'”’]?$/.test(toks[t])) break;
+      lead = idx[t];
+    }
+    return toks.map((tok, j) => {
+      if (!tok.trim()) return tok;
+      const n = words(tok).length;
+      if (!n) return esc(tok);
+      const w = idx[j];
+      return wHit[w] ? `<b>${esc(tok)}</b>` : (w > first && w < last) || (w >= lead && w < first) ? `<ins>${esc(tok)}</ins>` : esc(tok);
+    }).join('');
+  };
+  const markQuote = (q: string, qHit: boolean[]) => {
+    let k = 0;
+    return q.split(/(\s+)/).map((tok) => {
+      if (!tok.trim()) return tok;
+      const n = words(tok).length;
+      if (!n) return esc(tok);
+      const hit = qHit[k];
+      k += n;
+      return hit ? esc(tok) : `<del>${esc(tok)}</del>`;
+    }).join('');
+  };
+  const markTerms = (text: string, q: string) => {
+    const t = new Set(words(q).filter((w) => w.length > 3));
+    return text.split(/(\s+)/).map((tok) => (words(tok).some((w) => t.has(w)) ? `<b>${esc(tok)}</b>` : esc(tok))).join('');
   };
 
-  let lastHits: Hit[] = [];
+  const editedNote = (vi: number) => {
+    const ch = bible.verses[vi].ch;
+    const key = vi;
+    return original.has(key) ? `<span class="was">Logged as: “${esc(original.get(key)!)}”</span>` : '';
+  };
+
   let lastQ = '';
+  let lastMode: 'quote' | 'search' = 'quote';
+  let lastResult: any = null;
+
+  const render = () => {
+    const bad = new Set(changed());
+    const li = (vi: number, vj: number, body: string, cls = '') => {
+      const ch = bible.verses[vi].ch;
+      return `<li data-ch="${ch}" class="${cls}${bad.has(ch) ? ' bad' : ''}"><span class="cchip">${esc(shortRef(vi, vj))}</span><div><p>${body}</p>${editedNote(vi)}</div></li>`;
+    };
+    if (lastMode === 'search') {
+      const hits = lastResult as { vi: number }[];
+      verdictEl.className = 'verdict info';
+      verdictEl.innerHTML = hits.length ? `<b>Keyword search</b> Top ${Math.min(4, hits.length)} of ${bible.verses.length.toLocaleString()} verses. No model wrote this; it's the raw evidence a model would cite.` : '<b>Nothing matched</b> Try a quote, or words like worry, forgive or love.';
+      hitsEl.innerHTML = hits.slice(0, 4).map((h) => li(h.vi, h.vi, `“${markTerms(bible.verses[h.vi].t, lastQ)}”`)).join('');
+      return;
+    }
+    const r = lastResult;
+    const b = r.best;
+    if (r.verdict === 'exact') {
+      verdictEl.className = 'verdict ok';
+      verdictEl.innerHTML = `<b>✓ In the Bible, word for word</b> ${esc(bible.ref(b.vi, b.vj))}, World English Bible.`;
+    } else if (r.verdict === 'close') {
+      verdictEl.className = 'verdict warn';
+      verdictEl.innerHTML = `<b>≈ Misquoted</b> Close to ${esc(bible.ref(b.vi, b.vj))}, but the wording differs. <span class="q">“${markQuote(lastQ, b.qHit)}”</span>`;
+    } else {
+      verdictEl.className = 'verdict bad';
+      verdictEl.innerHTML = `<b>✕ Not in the Bible</b> No verse says this. The closest verses are below, so you can see what was searched.`;
+    }
+    const rows: string[] = [];
+    if (b && r.verdict !== 'none') rows.push(li(b.vi, b.vj, `“${markVerse(verseText(b.vi, b.vj), b.wHit)}”`, 'best'));
+    const others = r.verdict === 'none' ? bible.search(lastQ, 3) : r.others;
+    for (const o of others.slice(0, r.verdict === 'none' ? 3 : 2)) rows.push(li(o.vi, o.vi, `“${markTerms(bible.verses[o.vi].t, lastQ)}”`, 'miss'));
+    hitsEl.innerHTML = rows.join('');
+  };
+
   const run = async (q: string) => {
     q = q.trim();
     if (!q) return;
     lastQ = q;
-    const hits: Hit[] = index.search(q, 14);
-    const top = hits[0]?.score || 1;
     target.fill(0);
     glow.fill(0);
-    hits.forEach((h) => (target[h.pos] = Math.max(0.25, h.score / top)));
-    lastHits = hits.slice(0, 4);
-    cited = lastHits.map((h) => h.pos);
-    renderHits(q, lastHits);
+    let refs: number[] = [];
+    if (isQuestion(q)) {
+      lastMode = 'search';
+      const hits = bible.search(q, 40);
+      lastResult = hits;
+      const top = hits[0]?.score || 1;
+      for (const h of hits) { const c = bible.verses[h.vi].ch; target[c] = Math.max(target[c], Math.max(0.25, h.score / top)); }
+      cites = hits.slice(0, 4).map((h: { vi: number }) => ({ vi: h.vi, vj: h.vi, role: 'hit' as const }));
+    } else {
+      lastMode = 'quote';
+      const r = bible.checkQuote(q);
+      lastResult = r;
+      const cands = bible.search(q, 40);
+      const top = cands[0]?.score || 1;
+      for (const h of cands) { const c = bible.verses[h.vi].ch; target[c] = Math.max(target[c], Math.max(0.2, (h.score / top) * 0.8)); }
+      cites = [];
+      if (r.best && r.verdict !== 'none') { cites.push({ vi: r.best.vi, vj: r.best.vj, role: 'best' }); target[bible.verses[r.best.vi].ch] = 1; }
+      const others = r.verdict === 'none' ? bible.search(q, 3) : r.others.slice(0, 2);
+      for (const o of others) cites.push({ vi: o.vi, vj: o.vi, role: 'hit' });
+    }
+    refs = cites.map((c) => bible.verses[c.vi].ch);
+    citedCh = new Set(refs);
+    render();
     wires.innerHTML = '';
-    offFrom = offY;
-    offTo = cited.length ? Math.min(maxOff(), Math.max(0, headH + (cited[0] % rows) * lineH - R.h / 2)) : 0;
     scanStart = performance.now();
     scanT = SCAN_MS ? 0 : 1;
-    if (!SCAN_MS) { offY = offTo; requestAnimationFrame(() => placeWires(false)); }
+    if (!SCAN_MS) requestAnimationFrame(() => placeWires(false));
     kick();
-    const ids = lastHits.map((h) => h.message.id);
-    await append('query', q.length > 26 ? q.slice(0, 25) + '…' : q, { q, cited: ids.map((id) => [id, current[messages.findIndex((m) => m.id === id)]]) }, ids);
+    const label = q.length > 24 ? q.slice(0, 23) + '…' : q;
+    await append(label, { q, mode: lastMode, verdict: lastResult.verdict, cites: cites.map((c) => [bible.ref(c.vi, c.vj), current[bible.verses[c.vi].ch]]) }, [...new Set(refs)]);
     renderChain();
     updateTamper();
-    statusEl.textContent = hits.length
-      ? `Searched ${N} messages in your browser. ${hits.length} matched; the top ${lastHits.length} are cited and logged as entry #${chain.length - 1}.`
-      : `Searched ${N} messages. Nothing matched, and the empty result was still logged as entry #${chain.length - 1}.`;
+    statusEl.textContent = `Checked against all ${bible.verses.length.toLocaleString()} verses in your browser. Logged as entry #${chain.length - 1}, chained to the hash before it.`;
   };
 
   // ---------- tampering ----------
-  const PAST: Record<string, string> = { pay: 'paid', say: 'said', send: 'sent', agree: 'agreed', approve: 'approved' };
+  const target0 = () => cites[0];
   const flip = (t: string) => {
-    const rules: [RegExp, (...a: string[]) => string][] = [
-      [/\b(didn't|did not|won't|will not) (\w+)/i, (_m, _n, v) => PAST[v.toLowerCase()] || (v.endsWith('e') ? v + 'd' : v + 'ed')],
-      [/\bnot /i, () => ''],
-      [/\bGo ahead with\b/, () => 'Hold off on'],
-      [/\b(\d+)\b/, (m) => String(+m + 3)],
+    const rules: [RegExp, string][] = [
+      [/\bthe love of money\b/i, 'money'],
+      [/\bnot /i, ''],
+      [/\bbefore destruction\b/i, 'before success'],
+      [/\btruth\b/i, 'law'],
+      [/\bGod\b/, 'the king'],
     ];
-    for (const [re, fn] of rules) if (re.test(t)) return t.replace(re, fn as never);
-    return 'Not confirmed: ' + t;
+    for (const [re, rep] of rules) if (re.test(t)) return t.replace(re, rep);
+    return t.replace(/\b(\w{5,})\b/, 'nothing');
   };
   const updateTamper = () => {
     const bad = changed();
-    if (bad.length) { tamperBtn.textContent = `Undo the edit to ${bad[0]}`; tamperBtn.disabled = false; return; }
-    const m = lastHits[0]?.message;
-    tamperBtn.disabled = !m;
-    tamperBtn.textContent = m ? `Change one word in ${m.id}` : 'Change one word in a cited message';
+    if (bad.length) { tamperBtn.textContent = 'Undo the edit'; tamperBtn.disabled = false; return; }
+    const c = target0();
+    tamperBtn.disabled = !c;
+    tamperBtn.textContent = c ? `Change one word in ${shortRef(c.vi)}` : 'Change one word in a cited verse';
   };
   tamperBtn.addEventListener('click', async () => {
-    const bad = changed();
-    if (bad.length) {
-      for (const id of bad) { const i = messages.findIndex((m) => m.id === id); messages[i].text = originalText[i]; current[i] = recorded[i]; }
-      statusEl.textContent = 'Edit undone. Every hash matches what was logged again.';
+    if (changed().length) {
+      for (const [vi, t] of original) { const v = bible.verses[vi]; v.t = t; CH[v.ch].vs[v.v - 1] = t; current[v.ch] = recorded[v.ch]; }
+      original.clear();
+      statusEl.textContent = 'Edit undone. Every chapter hashes to what was logged again.';
     } else {
-      const m = lastHits[0]?.message;
-      if (!m) return;
-      const i = messages.indexOf(m);
-      m.text = flip(m.text);
-      current[i] = await sha(key(m));
-      glitchUntil.set(i, performance.now() + (reduce ? 0 : 700));
-      const hits = chain.filter((e) => e.ids.includes(m.id)).map((e) => '#' + e.i);
-      statusEl.textContent = `${m.id} now hashes to ${current[i].slice(0, 8)}, not the ${recorded[i].slice(0, 8)} logged in entry #0. The log flags it, and every answer that cited it (${hits.join(', ')}).`;
+      const c = target0();
+      if (!c) return;
+      const v = bible.verses[c.vi];
+      original.set(c.vi, v.t);
+      v.t = flip(v.t);
+      CH[v.ch].vs[v.v - 1] = v.t;
+      current[v.ch] = await sha(chText(v.ch));
+      glitchUntil.set(v.ch, performance.now() + (reduce ? 0 : 800));
+      const used = chain.filter((e) => e.chs.includes(v.ch)).map((e) => '#' + e.i);
+      statusEl.textContent = `${chName(v.ch)} now hashes to ${current[v.ch].slice(0, 8)}, not the ${recorded[v.ch].slice(0, 8)} logged in entry #0. The log flags it, and every check that relied on it (${used.join(', ')}).`;
     }
-    renderHits(lastQ, lastHits);
+    render();
     renderChain();
     updateTamper();
     placeWires(false);
@@ -317,8 +386,8 @@ export async function initWall() {
   document.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) =>
     b.addEventListener('click', () => { input.value = b.dataset.ask!; run(b.dataset.ask!); }));
   hitsEl.addEventListener('pointerover', (e) => {
-    const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-pos]');
-    const h = li ? +li.dataset.pos! : -1;
+    const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-ch]');
+    const h = li ? +li.dataset.ch! : -1;
     if (h !== hover) { hover = h; placeWires(false); kick(); }
   });
   hitsEl.addEventListener('pointerleave', () => { hover = -1; placeWires(false); kick(); });
@@ -326,22 +395,22 @@ export async function initWall() {
   canvas.addEventListener('pointermove', (e) => {
     const zr = zone.getBoundingClientRect();
     const x = e.clientX - zr.left, y = e.clientY - zr.top;
-    const c = Math.floor((x - R.x) / colW), r = Math.floor((y + offY - R.y - headH) / lineH);
-    const i = c * rows + r;
-    if (x < R.x || x > R.x + R.w || y < R.y + headH || y > R.y + R.h || c < 0 || c >= cols || r < 0 || r >= rows || i >= N) {
-      tip.hidden = true; if (hover !== -1 && !cited.includes(hover)) { hover = -1; kick(); } return;
-    }
-    const m = messages[i];
-    tip.innerHTML = `<b>${m.id} · ${fmtDate(m.time)} · ${esc(short(m.from))}</b>${esc(m.text)}`;
+    const b = Math.floor((x - R.x) / colW);
+    const k = Math.floor((base - y) / cellH);
+    if (b < 0 || b >= NB || k < 0 || k >= nCh[b] || y > base) { tip.hidden = true; if (hover !== -1) { hover = -1; kick(); } return; }
+    const i = firstCh[b] + k;
+    const c = CH[i];
+    const n = c.vs.filter(Boolean).length;
+    tip.innerHTML = `<b>${esc(chName(i))} · ${n} verses</b>${esc(c.vs[0].slice(0, 140))}${c.vs[0].length > 140 ? '…' : ''}`;
     tip.hidden = false;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
-    tip.style.left = `${Math.min(W - tw - 8, x + 14)}px`;
-    tip.style.top = `${y + 18 + th > H ? y - th - 10 : y + 18}px`;
+    tip.style.left = `${Math.max(8, Math.min(W - tw - 8, x + 14))}px`;
+    tip.style.top = `${y - th - 12 < 0 ? y + 18 : y - th - 12}px`;
     if (hover !== i) { hover = i; kick(); }
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; hover = -1; kick(); });
 
-  new ResizeObserver(() => { layout(); offY = offTo = Math.min(offTo, maxOff()); placeWires(false); kick(); }).observe(zone);
+  new ResizeObserver(() => { layout(); placeWires(false); kick(); }).observe(zone);
 
   await document.fonts.load('10px "IBM Plex Mono"').catch(() => {});
   layout();

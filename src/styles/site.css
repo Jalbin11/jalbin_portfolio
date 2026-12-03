@@ -264,3 +264,18 @@ details.cs dd{margin:0}
 .now a{color:var(--ink);font-weight:600}
 a.eyebrow{text-decoration:none}
 a.eyebrow:hover{color:var(--accent)}
+
+/* hero verdicts and verse markup */
+.verdict{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;color:var(--s-muted);border:1px solid var(--s-line)}
+.verdict b{display:block;font:600 15px var(--sans);margin-bottom:2px;color:var(--s-ink)}
+.verdict.ok{border-color:rgba(76,201,143,.55);background:rgba(76,201,143,.08)}.verdict.ok b{color:#4cc98f}
+.verdict.warn{border-color:rgba(255,194,14,.55);background:rgba(255,194,14,.07)}.verdict.warn b{color:var(--accent)}
+.verdict.bad{border-color:rgba(255,107,87,.55);background:rgba(255,107,87,.08)}.verdict.bad b{color:#ff8f7e}
+.verdict .q{display:block;margin-top:4px;color:#dfe2e6}
+.verdict del,.hits del{color:#ff8f7e;text-decoration:line-through}
+.hits b{color:var(--accent);font-weight:600}
+.hits ins{text-decoration:none;color:#7fe0b3;border-bottom:1px dashed rgba(127,224,179,.7)}
+.hits li.miss p{color:var(--s-muted)}
+.hits li.miss .cchip{background:transparent;border-style:dashed;color:var(--s-muted);border-color:var(--s-line)}
+.wire.dim{opacity:.3;stroke-dasharray:3 4}
+.wdot.dim{opacity:.4}
