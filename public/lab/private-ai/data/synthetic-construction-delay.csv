@@ -1,0 +1,301 @@
+id,timestamp,from,to,text
+M-0001,2026-02-02 07:45,Dana Ruiz (GC project manager),Project group,"Welcome to the Building C group thread. (Synthetic demo data: every name and event here is invented.) Contract substantial completion is September 30. Liquidated damages are $1,500 per day after that."
+M-0002,2026-02-02 07:52,Dana Ruiz (GC project manager),Project group,Reminder that the contract (section 8.3) requires written notice of any delay within 7 calendar days of the event. Send me anything that might slip.
+M-0003,2026-02-02 13:24,Dana Ruiz (GC project manager),Project group,Minutes from Thursday's OAC meeting are in the shared folder.
+M-0004,2026-02-02 16:06,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/2: 20 workers on site. No incidents. Deliveries on time.
+M-0005,2026-02-03 06:31,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Sent a link to the photo folder.
+M-0006,2026-02-03 11:40,Tom Becker (GC superintendent),Project group,Concrete truck arriving 8:00. Please keep the north gate clear.
+M-0007,2026-02-03 16:47,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/3: 17 workers on site. No incidents.
+M-0008,2026-02-04 06:03,Tom Becker (GC superintendent),Project group,Street sweeper scheduled per the city permit.
+M-0009,2026-02-04 10:12,Lena Ortiz (architect),Dana Ruiz (GC project manager),Per spec 05 12 00 the steel shop drawings are due February 9.
+M-0010,2026-02-04 16:28,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/4: 15 workers on site. No incidents. Housekeeping good.
+M-0011,2026-02-05 06:26,Dana Ruiz (GC project manager),Project group,Reminder: hard hats and vests at all times past the gate.
+M-0012,2026-02-05 08:03,Lena Ortiz (architect),Dana Ruiz (GC project manager),RFI 14 response posted to the portal.
+M-0013,2026-02-05 08:09,Dana Ruiz (GC project manager),Lena Ortiz (architect),"Thanks, got it."
+M-0014,2026-02-05 16:45,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/5: 21 workers on site. No incidents. Deliveries on time.
+M-0015,2026-02-06 07:37,Dana Ruiz (GC project manager),Project group,OAC meeting Tuesday at 10 in the trailer.
+M-0016,2026-02-06 16:55,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/6: 19 workers on site. No incidents. One visitor sign-in.
+M-0017,2026-02-09 12:37,Sam Cho (mechanical sub),Tom Becker (GC superintendent),Our lift operator is out tomorrow. Can we borrow yours for an hour?
+M-0018,2026-02-09 12:43,Tom Becker (GC superintendent),Sam Cho (mechanical sub),"Yes, before 10."
+M-0019,2026-02-09 16:35,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/9: 18 workers on site. No incidents. Deliveries on time.
+M-0020,2026-02-09 16:40,Priya Nair (steel sub),Dana Ruiz (GC project manager),Shop drawings will be a few days late. Our detailer was out sick. Sorry about that.
+M-0021,2026-02-10 16:24,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/10: 21 workers on site. No incidents. Deliveries on time.
+M-0022,2026-02-11 09:13,Dana Ruiz (GC project manager),Project group,Running about 10 minutes late to the OAC meeting.
+M-0023,2026-02-11 16:11,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/11: 15 workers on site. No incidents. Housekeeping good.
+M-0024,2026-02-12 09:21,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Neighbor called about noise before 7. I talked to the crews.
+M-0025,2026-02-12 09:29,Dana Ruiz (GC project manager),Tom Becker (GC superintendent),Thanks for handling that.
+M-0026,2026-02-12 09:40,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0027,2026-02-12 12:16,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:00. Please keep the north gate clear.
+M-0028,2026-02-12 15:08,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),"Found a cracked sidewalk panel at the east entrance. Photos in the folder. Not ours, it was there before mobilization."
+M-0029,2026-02-12 15:19,Dana Ruiz (GC project manager),Tom Becker (GC superintendent),Good catch. Send me the pre-construction photo too.
+M-0030,2026-02-12 16:07,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/12: 16 workers on site. No incidents. Housekeeping good.
+M-0031,2026-02-13 09:05,Priya Nair (steel sub),Dana Ruiz (GC project manager),Steel shop drawings submitted through the portal this morning.
+M-0032,2026-02-13 10:33,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Sent a link to the photo folder.
+M-0033,2026-02-13 16:20,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/13: 20 workers on site. No incidents. One visitor sign-in.
+M-0034,2026-02-13 16:22,Dana Ruiz (GC project manager),Project group,Running about 15 minutes late to the OAC meeting.
+M-0035,2026-02-16 08:30,Dana Ruiz (GC project manager),Lena Ortiz (architect),Can we get the steel shop drawing review back by February 23? Priya's fabrication slot depends on it.
+M-0036,2026-02-16 16:23,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/16: 16 workers on site. No incidents.
+M-0037,2026-02-17 07:40,Dana Ruiz (GC project manager),Project group,OAC meeting Wednesday at 10 in the trailer.
+M-0038,2026-02-17 12:05,Tom Becker (GC superintendent),Project group,Dumpster swap requested for Tuesday.
+M-0039,2026-02-17 13:18,Dana Ruiz (GC project manager),Project group,OAC meeting Monday at 10 in the trailer.
+M-0040,2026-02-17 16:08,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/17: 14 workers on site. Minor delay waiting on the lift. No incidents.
+M-0041,2026-02-18 16:52,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/18: 18 workers on site. No incidents. One visitor sign-in.
+M-0042,2026-02-19 11:18,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0043,2026-02-19 16:10,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/19: 20 workers on site. No incidents. Deliveries on time.
+M-0044,2026-02-19 16:33,Tom Becker (GC superintendent),Project group,Gate code changes Monday. New code is posted in the trailer.
+M-0045,2026-02-20 07:28,Dana Ruiz (GC project manager),Project group,OAC meeting Tuesday at 10 in the trailer.
+M-0046,2026-02-20 16:25,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/20: 18 workers on site. No incidents.
+M-0047,2026-02-23 15:13,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Wednesday.
+M-0048,2026-02-23 16:21,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/23: 17 workers on site. No incidents. One visitor sign-in.
+M-0049,2026-02-24 14:02,Dana Ruiz (GC project manager),Lena Ortiz (architect),Any update on the steel review? The fab slot is at risk.
+M-0050,2026-02-24 14:35,Dana Ruiz (GC project manager),Project group,Reminder: hard hats and vests at all times past the gate.
+M-0051,2026-02-24 16:49,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/24: 14 workers on site. No incidents. One visitor sign-in.
+M-0052,2026-02-25 09:21,Dana Ruiz (GC project manager),Project group,Reminder: hard hats and vests at all times past the gate.
+M-0053,2026-02-25 09:48,Lena Ortiz (architect),Dana Ruiz (GC project manager),Our reviewer was out last week. Expect it early next week.
+M-0054,2026-02-25 10:29,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Tuesday.
+M-0055,2026-02-25 12:33,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is silica dust.
+M-0056,2026-02-25 14:24,Dana Ruiz (GC project manager),Project group,Reminder: hard hats and vests at all times past the gate.
+M-0057,2026-02-25 16:23,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/25: 17 workers on site. No incidents. Deliveries on time.
+M-0058,2026-02-26 08:32,Tom Becker (GC superintendent),Project group,Street sweeper scheduled per the city permit.
+M-0059,2026-02-26 13:15,Tom Becker (GC superintendent),Project group,Dumpster swap requested for Monday.
+M-0060,2026-02-26 16:22,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/26: 17 workers on site. No incidents. Housekeeping good.
+M-0061,2026-02-27 13:13,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0062,2026-02-27 14:30,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0063,2026-02-27 16:45,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 2/27: 20 workers on site. Minor delay waiting on the lift. No incidents.
+M-0064,2026-03-02 09:15,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0065,2026-03-02 16:09,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/2: 15 workers on site. No incidents.
+M-0066,2026-03-02 16:17,Sam Cho (mechanical sub),Tom Becker (GC superintendent),Can we get the lift Friday afternoon?
+M-0067,2026-03-03 06:30,Dana Ruiz (GC project manager),Project group,Running about 15 minutes late to the OAC meeting.
+M-0068,2026-03-03 16:47,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/3: 17 workers on site. Minor delay waiting on the lift. No incidents.
+M-0069,2026-03-04 16:28,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/4: 16 workers on site. No incidents. Housekeeping good.
+M-0070,2026-03-05 12:26,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Can you send the latest photos for the owner's monthly report?
+M-0071,2026-03-05 15:20,Lena Ortiz (architect),Dana Ruiz (GC project manager),"Steel shop drawings returned, approved as noted. Two comments on the connection at grid C/4."
+M-0072,2026-03-05 16:14,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/5: 21 workers on site. No incidents. One visitor sign-in.
+M-0073,2026-03-06 07:28,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0074,2026-03-06 08:15,Priya Nair (steel sub),Dana Ruiz (GC project manager),Got the approved drawings. We lost our March 2 fab slot. Next slot is March 16.
+M-0075,2026-03-06 12:11,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is fall protection.
+M-0076,2026-03-06 15:31,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:30. Please keep the north gate clear.
+M-0077,2026-03-06 16:36,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/6: 23 workers on site. No incidents.
+M-0078,2026-03-09 16:22,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/9: 23 workers on site. No incidents. Housekeeping good.
+M-0079,2026-03-10 16:07,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/10: 23 workers on site. Minor delay waiting on the lift. No incidents.
+M-0080,2026-03-11 16:45,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/11: 17 workers on site. No incidents.
+M-0081,2026-03-12 11:03,Priya Nair (steel sub),Dana Ruiz (GC project manager),Bad news. The mill is late on the W12 beams. Delivery moves from March 18 to April 8. I'll send the mill letter.
+M-0082,2026-03-12 11:10,Dana Ruiz (GC project manager),Priya Nair (steel sub),That's three weeks. Please send the letter today.
+M-0083,2026-03-12 16:50,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/12: 15 workers on site. No incidents.
+M-0084,2026-03-13 08:02,Priya Nair (steel sub),Dana Ruiz (GC project manager),Mill letter attached. They are citing a furnace outage.
+M-0085,2026-03-13 08:40,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),"FYI, steel mill delay letter attached. Delivery is now April 8. I'll update the schedule."
+M-0086,2026-03-13 09:15,Dana Ruiz (GC project manager),Tom Becker (GC superintendent),Steel is slipping to April 8. Let's resequence: pull underground plumbing and the elevator pit forward.
+M-0087,2026-03-13 14:35,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0088,2026-03-13 16:32,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/13: 17 workers on site. Minor delay waiting on the lift. No incidents.
+M-0089,2026-03-14 06:50,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Can do. Plumbing crew can start Monday.
+M-0090,2026-03-16 16:30,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/16: 16 workers on site. No incidents. Housekeeping good.
+M-0091,2026-03-17 12:27,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is heat stress.
+M-0092,2026-03-17 13:05,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:00. Please keep the east gate clear.
+M-0093,2026-03-17 15:22,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Thursday.
+M-0094,2026-03-17 16:32,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/17: 21 workers on site. No incidents. One visitor sign-in.
+M-0095,2026-03-18 09:00,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0096,2026-03-18 13:40,Dana Ruiz (GC project manager),Project group,OAC meeting Monday at 10 in the trailer.
+M-0097,2026-03-18 16:51,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/18: 16 workers on site. No incidents. Deliveries on time.
+M-0098,2026-03-19 09:23,Sam Cho (mechanical sub),Tom Becker (GC superintendent),Can we get the lift Tuesday afternoon?
+M-0099,2026-03-19 10:38,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:30. Please keep the east gate clear.
+M-0100,2026-03-19 11:27,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Monday.
+M-0101,2026-03-19 16:08,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/19: 15 workers on site. No incidents.
+M-0102,2026-03-19 16:29,Dana Ruiz (GC project manager),Project group,Reminder: hard hats and vests at all times past the gate.
+M-0103,2026-03-20 06:09,Sam Cho (mechanical sub),Dana Ruiz (GC project manager),Test and balance contractor booked for August.
+M-0104,2026-03-20 13:30,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Owner wants to add rooftop unit RTU-4 for a future restaurant tenant. Can the roof steel handle it?
+M-0105,2026-03-20 13:55,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),It needs structural review. Added dunnage steel will likely change the steel order. I'll get a price and a time impact.
+M-0106,2026-03-20 16:14,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/20: 22 workers on site. No incidents. One visitor sign-in.
+M-0107,2026-03-21 09:00,Dana Ruiz (GC project manager),Lena Ortiz (architect),Owner is adding RTU-4. Can your structural engineer check the roof framing?
+M-0108,2026-03-23 16:23,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/23: 18 workers on site. No incidents. Housekeeping good.
+M-0109,2026-03-24 08:21,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Wednesday.
+M-0110,2026-03-24 16:44,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/24: 15 workers on site. No incidents.
+M-0111,2026-03-25 15:11,Sam Cho (mechanical sub),Tom Becker (GC superintendent),Can we get the lift Wednesday afternoon?
+M-0112,2026-03-25 15:27,Dana Ruiz (GC project manager),Project group,OAC meeting Wednesday at 10 in the trailer.
+M-0113,2026-03-25 16:37,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/25: 14 workers on site. No incidents.
+M-0114,2026-03-26 16:10,Lena Ortiz (architect),Dana Ruiz (GC project manager),Engineer says two roof beams upsize to W14. Revised sheet S-301 is coming.
+M-0115,2026-03-26 16:33,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/26: 16 workers on site. No incidents. Deliveries on time.
+M-0116,2026-03-27 08:20,Dana Ruiz (GC project manager),Priya Nair (steel sub),Two roof beams change to W14 per revised S-301. What's the impact?
+M-0117,2026-03-27 16:20,Dana Ruiz (GC project manager),Project group,Running about 10 minutes late to the OAC meeting.
+M-0118,2026-03-27 16:42,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/27: 14 workers on site. Minor delay waiting on the lift. No incidents.
+M-0119,2026-03-28 10:45,Priya Nair (steel sub),Dana Ruiz (GC project manager),"The W14s add 9 working days on our end, plus $18,400."
+M-0120,2026-03-30 10:07,Dana Ruiz (GC project manager),Sam Cho (mechanical sub),Please send the RTU-4 submittal when you have it.
+M-0121,2026-03-30 10:10,Sam Cho (mechanical sub),Dana Ruiz (GC project manager),"Will do, waiting on the manufacturer."
+M-0122,2026-03-30 15:30,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Underground plumbing complete and inspected.
+M-0123,2026-03-30 16:25,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:30. Please keep the north gate clear.
+M-0124,2026-03-30 16:51,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/30: 18 workers on site. No incidents.
+M-0125,2026-03-31 14:02,Ray Okafor (elevator sub),Dana Ruiz (GC project manager),Submitted the elevator cab finish samples.
+M-0126,2026-03-31 16:55,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 3/31: 18 workers on site. Minor delay waiting on the lift. No incidents.
+M-0127,2026-04-01 08:37,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0128,2026-04-01 09:12,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),"CO-07 for RTU-4: $18,400 steel plus $6,200 our costs, and 9 working days added. Please review."
+M-0129,2026-04-01 15:05,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Tuesday.
+M-0130,2026-04-01 16:32,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/1: 27 workers on site. Minor delay waiting on the lift. No incidents.
+M-0131,2026-04-02 09:30,Dana Ruiz (GC project manager),Project group,OAC meeting Friday at 10 in the trailer.
+M-0132,2026-04-02 16:05,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Formal notice of delay sent by email today. It covers the mill delay from March 12 and the RTU-4 change.
+M-0133,2026-04-02 16:25,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/2: 20 workers on site. No incidents. One visitor sign-in.
+M-0134,2026-04-03 10:30,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Received. Owner will review CO-07 next week.
+M-0135,2026-04-03 16:23,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/3: 23 workers on site. No incidents.
+M-0136,2026-04-06 07:05,Tom Becker (GC superintendent),Project group,Rained out today. No work on the deck.
+M-0137,2026-04-07 06:55,Tom Becker (GC superintendent),Project group,Rained out again. Crew sent home.
+M-0138,2026-04-08 14:20,Priya Nair (steel sub),Dana Ruiz (GC project manager),Steel delivered today except the two W14 roof beams.
+M-0139,2026-04-08 16:21,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/8: 20 workers on site. No incidents. Housekeeping good.
+M-0140,2026-04-09 07:00,Tom Becker (GC superintendent),Project group,Rain day. Site closed.
+M-0141,2026-04-10 16:48,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/10: 25 workers on site. No incidents. Deliveries on time.
+M-0142,2026-04-13 15:45,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Steel erection started today.
+M-0143,2026-04-13 16:20,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/13: 25 workers on site. No incidents. One visitor sign-in.
+M-0144,2026-04-14 07:10,Tom Becker (GC superintendent),Project group,Rained out. Erection crew on standby.
+M-0145,2026-04-15 06:58,Tom Becker (GC superintendent),Project group,Another rain day. Nothing on the deck.
+M-0146,2026-04-15 08:13,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0147,2026-04-16 16:11,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/16: 20 workers on site. No incidents. Housekeeping good.
+M-0148,2026-04-17 11:25,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Owner approved CO-07 for the money but not the 9 days. They say the time runs concurrent with the mill delay.
+M-0149,2026-04-17 11:50,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),We disagree. The W14s couldn't be fabricated until S-301 was revised on March 26. I'll put that in writing.
+M-0150,2026-04-17 16:32,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/17: 27 workers on site. No incidents. Housekeeping good.
+M-0151,2026-04-20 15:07,Tom Becker (GC superintendent),Project group,Portable toilet service moved to Tuesday.
+M-0152,2026-04-20 16:36,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/20: 29 workers on site. Minor delay waiting on the lift. No incidents.
+M-0153,2026-04-21 07:02,Tom Becker (GC superintendent),Project group,Rain day. That makes six since April 6.
+M-0154,2026-04-21 07:23,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0155,2026-04-22 11:22,Dana Ruiz (GC project manager),Project group,OAC meeting Monday at 10 in the trailer.
+M-0156,2026-04-22 13:40,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Inspection failed. Anchor bolts at grid C/4 are out of tolerance. Inspector wants an engineer's fix.
+M-0157,2026-04-22 13:52,Dana Ruiz (GC project manager),Lena Ortiz (architect),We need an engineered fix for the anchor bolts at C/4 as soon as possible.
+M-0158,2026-04-22 15:19,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:00. Please keep the east gate clear.
+M-0159,2026-04-22 16:05,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/22: 26 workers on site. No incidents. Housekeeping good.
+M-0160,2026-04-23 10:15,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is ladders.
+M-0161,2026-04-23 11:11,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is ladders.
+M-0162,2026-04-23 15:02,Dana Ruiz (GC project manager),Tom Becker (GC superintendent),Who has the key to the trailer?
+M-0163,2026-04-23 15:08,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Under the mat by the door.
+M-0164,2026-04-23 16:43,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/23: 22 workers on site. No incidents. One visitor sign-in.
+M-0165,2026-04-24 08:03,Tom Becker (GC superintendent),Project group,Fire extinguishers checked and tagged.
+M-0166,2026-04-24 10:05,Lena Ortiz (architect),Dana Ruiz (GC project manager),Engineer's fix issued: epoxy dowels and a modified base plate.
+M-0167,2026-04-24 14:34,Dana Ruiz (GC project manager),Project group,Reminder: hard hats and vests at all times past the gate.
+M-0168,2026-04-24 16:27,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/24: 21 workers on site. Minor delay waiting on the lift. No incidents.
+M-0169,2026-04-27 09:30,Priya Nair (steel sub),Dana Ruiz (GC project manager),Modified base plates are ready.
+M-0170,2026-04-27 16:38,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/27: 28 workers on site. No incidents. One visitor sign-in.
+M-0171,2026-04-28 12:15,Tom Becker (GC superintendent),Project group,Concrete truck arriving 8:00. Please keep the north gate clear.
+M-0172,2026-04-28 16:19,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/28: 21 workers on site. No incidents. Housekeeping good.
+M-0173,2026-04-29 16:00,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),C/4 rework done. Reinspection Thursday.
+M-0174,2026-04-29 16:05,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/29: 20 workers on site. No incidents. Housekeeping good.
+M-0175,2026-04-30 06:37,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:00. Please keep the east gate clear.
+M-0176,2026-04-30 11:15,Tom Becker (GC superintendent),Project group,Reinspection passed at C/4.
+M-0177,2026-04-30 15:10,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),"We are now about 31 days behind. To recover we'd need Saturday crews for six weeks, roughly $42,000 in premium time."
+M-0178,2026-04-30 16:07,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 4/30: 21 workers on site. No incidents. One visitor sign-in.
+M-0179,2026-05-01 08:22,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),"Go ahead with Saturday crews, we'll sort the cost later. Owner wants the restaurant open by Thanksgiving."
+M-0180,2026-05-01 08:40,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Thanks. Starting Saturday May 2. I'll track the premium time separately.
+M-0181,2026-05-01 16:36,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/1: 35 workers on site. No incidents. Deliveries on time.
+M-0182,2026-05-02 15:30,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),First Saturday crew: 14 workers.
+M-0183,2026-05-04 16:27,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/4: 35 workers on site. No incidents. Housekeeping good.
+M-0184,2026-05-05 07:29,Tom Becker (GC superintendent),Project group,Fire extinguishers checked and tagged.
+M-0185,2026-05-05 09:24,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Can you send the latest photos for the owner's monthly report?
+M-0186,2026-05-05 11:38,Tom Becker (GC superintendent),Project group,Dumpster swap requested for Friday.
+M-0187,2026-05-05 16:29,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/5: 30 workers on site. No incidents. One visitor sign-in.
+M-0188,2026-05-06 07:09,Tom Becker (GC superintendent),Project group,Dumpster swap requested for Friday.
+M-0189,2026-05-06 10:08,Lena Ortiz (architect),Dana Ruiz (GC project manager),RFI 17 response posted. Use the detail on sheet A-502.
+M-0190,2026-05-06 16:23,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/6: 35 workers on site. No incidents. Housekeeping good.
+M-0191,2026-05-07 16:33,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/7: 32 workers on site. No incidents.
+M-0192,2026-05-08 10:00,Ray Okafor (elevator sub),Dana Ruiz (GC project manager),"Elevator rails are on backorder, about 3 weeks. Forwarding the supplier email."
+M-0193,2026-05-08 12:15,Sam Cho (mechanical sub),Tom Becker (GC superintendent),Can we get the lift Monday afternoon?
+M-0194,2026-05-08 16:22,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/8: 36 workers on site. No incidents. Deliveries on time.
+M-0195,2026-05-09 15:10,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Saturday crew: 16 workers.
+M-0196,2026-05-11 16:52,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/11: 34 workers on site. No incidents. Housekeeping good.
+M-0197,2026-05-12 07:20,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is fall protection.
+M-0198,2026-05-12 09:05,Dana Ruiz (GC project manager),Ray Okafor (elevator sub),Can you get partial rails so you can start?
+M-0199,2026-05-12 16:09,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/12: 30 workers on site. No incidents.
+M-0200,2026-05-13 11:40,Ray Okafor (elevator sub),Dana Ruiz (GC project manager),Yes. Rails for the first two floors by May 20.
+M-0201,2026-05-13 12:35,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0202,2026-05-13 16:38,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/13: 31 workers on site. No incidents. One visitor sign-in.
+M-0203,2026-05-14 12:19,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0204,2026-05-14 16:29,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/14: 28 workers on site. No incidents. Deliveries on time.
+M-0205,2026-05-15 10:22,Tom Becker (GC superintendent),Project group,Street sweeper scheduled per the city permit.
+M-0206,2026-05-15 14:12,Tom Becker (GC superintendent),Project group,Safety meeting at 7 tomorrow. Toolbox talk is ladders.
+M-0207,2026-05-15 16:08,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/15: 35 workers on site. No incidents. Housekeeping good.
+M-0208,2026-05-15 16:30,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Pay app #5 submitted. It includes CO-07 and the first two weeks of Saturday premium time.
+M-0209,2026-05-15 16:39,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0210,2026-05-16 15:00,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Saturday crew: 15 workers.
+M-0211,2026-05-18 14:24,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Sent a link to the photo folder.
+M-0212,2026-05-18 16:38,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/18: 35 workers on site. No incidents. Housekeeping good.
+M-0213,2026-05-19 14:13,Tom Becker (GC superintendent),Project group,Fire extinguishers checked and tagged.
+M-0214,2026-05-19 16:24,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/19: 30 workers on site. No incidents.
+M-0215,2026-05-20 14:00,Ray Okafor (elevator sub),Dana Ruiz (GC project manager),Partial rails delivered. Starting floors 1 and 2.
+M-0216,2026-05-20 15:38,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0217,2026-05-20 16:09,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/20: 35 workers on site. Minor delay waiting on the lift. No incidents.
+M-0218,2026-05-21 06:40,Dana Ruiz (GC project manager),Project group,Minutes from Tuesday's OAC meeting are in the shared folder.
+M-0219,2026-05-21 16:38,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/21: 30 workers on site. No incidents.
+M-0220,2026-05-22 06:24,Ray Okafor (elevator sub),Dana Ruiz (GC project manager),Elevator machine room door hardware is wrong on the submittal. Resubmitting.
+M-0221,2026-05-22 10:10,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),"Owner is holding pay app #5. They didn't approve the Saturday premium. I said go ahead with the schedule, not that they'd pay for it."
+M-0222,2026-05-22 10:35,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Your May 1 text said go ahead with Saturday crews and we'd sort the cost later. We relied on that.
+M-0223,2026-05-22 13:19,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0224,2026-05-22 16:45,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/22: 30 workers on site. No incidents. Deliveries on time.
+M-0225,2026-05-23 09:00,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Let's discuss at the OAC meeting. Don't stop the Saturday crews yet.
+M-0226,2026-05-23 15:20,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Saturday crew: 13 workers.
+M-0227,2026-05-25 06:16,Sam Cho (mechanical sub),Dana Ruiz (GC project manager),Sleeves for the second floor are in.
+M-0228,2026-05-25 13:25,Dana Ruiz (GC project manager),Project group,Running about 15 minutes late to the OAC meeting.
+M-0229,2026-05-25 16:45,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/25: 30 workers on site. No incidents. Housekeeping good.
+M-0230,2026-05-26 09:24,Dana Ruiz (GC project manager),Project group,Holiday schedule: site closed Memorial Day.
+M-0231,2026-05-26 13:10,Dana Ruiz (GC project manager),Project group,Running about 10 minutes late to the OAC meeting.
+M-0232,2026-05-26 16:19,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/26: 34 workers on site. No incidents. One visitor sign-in.
+M-0233,2026-05-27 11:10,Ray Okafor (elevator sub),Tom Becker (GC superintendent),What time can we get into the pit tomorrow?
+M-0234,2026-05-27 11:15,Tom Becker (GC superintendent),Ray Okafor (elevator sub),"After 9, once the pumps are off."
+M-0235,2026-05-27 11:36,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0236,2026-05-27 12:38,Dana Ruiz (GC project manager),Project group,Minutes from Thursday's OAC meeting are in the shared folder.
+M-0237,2026-05-27 13:15,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),"Also, the owner notes your delay notice for the mill came 21 days after the event. Section 8.3 requires 7."
+M-0238,2026-05-27 13:50,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),"I forwarded Priya's mill letter to you on March 13, the day after. You had actual notice."
+M-0239,2026-05-27 16:11,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/27: 32 workers on site. No incidents.
+M-0240,2026-05-27 16:34,Dana Ruiz (GC project manager),Project group,Minutes from Friday's OAC meeting are in the shared folder.
+M-0241,2026-05-28 16:06,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/28: 27 workers on site. No incidents.
+M-0242,2026-05-28 16:22,Sam Cho (mechanical sub),Dana Ruiz (GC project manager),Ductwork submittal uploaded to the portal.
+M-0243,2026-05-29 10:19,Dana Ruiz (GC project manager),Tom Becker (GC superintendent),Can you send me the updated look-ahead?
+M-0244,2026-05-29 10:30,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Three-week look-ahead sent.
+M-0245,2026-05-29 16:15,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 5/29: 33 workers on site. No incidents. Housekeeping good.
+M-0246,2026-05-30 15:05,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Saturday crew: 14 workers.
+M-0247,2026-06-01 08:14,Tom Becker (GC superintendent),Project group,Street sweeper scheduled per the city permit.
+M-0248,2026-06-01 16:17,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/1: 32 workers on site. Minor delay waiting on the lift. No incidents.
+M-0249,2026-06-02 16:25,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/2: 28 workers on site. No incidents. Deliveries on time.
+M-0250,2026-06-03 08:00,Dana Ruiz (GC project manager),Project group,Updated schedule: substantial completion is now projected for October 31.
+M-0251,2026-06-03 16:35,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0252,2026-06-03 16:46,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/3: 27 workers on site. No incidents. Deliveries on time.
+M-0253,2026-06-04 16:29,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/4: 30 workers on site. Minor delay waiting on the lift. No incidents.
+M-0254,2026-06-04 16:30,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0255,2026-06-05 16:15,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/5: 33 workers on site. No incidents. Housekeeping good.
+M-0256,2026-06-06 15:15,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Saturday crew: 12 workers. Last planned Saturday.
+M-0257,2026-06-08 16:25,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/8: 31 workers on site. No incidents. Housekeeping good.
+M-0258,2026-06-09 11:28,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Owner's lender wants a site walk next month. I'll propose dates.
+M-0259,2026-06-09 11:37,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Any morning that week works for us.
+M-0260,2026-06-09 16:38,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/9: 32 workers on site. No incidents.
+M-0261,2026-06-10 11:00,Sam Cho (mechanical sub),Dana Ruiz (GC project manager),"RTU-4 curb doesn't match the revised steel. We need a field fix, about 2 days."
+M-0262,2026-06-10 15:25,Priya Nair (steel sub),Dana Ruiz (GC project manager),Sending the updated erection sequence.
+M-0263,2026-06-10 15:26,Priya Nair (steel sub),Tom Becker (GC superintendent),Bolt-up crew starts at 6:30 tomorrow.
+M-0264,2026-06-10 15:38,Tom Becker (GC superintendent),Priya Nair (steel sub),Gate will be open at 6:15.
+M-0265,2026-06-10 16:25,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/10: 28 workers on site. No incidents. Housekeeping good.
+M-0266,2026-06-11 16:42,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/11: 31 workers on site. No incidents. Deliveries on time.
+M-0267,2026-06-12 13:11,Lena Ortiz (architect),Dana Ruiz (GC project manager),Finish schedule revision 2 issued.
+M-0268,2026-06-12 13:28,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0269,2026-06-12 14:30,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Owner will pay 50% of the Saturday premium if completion is no later than October 31. Written proposal coming.
+M-0270,2026-06-12 16:36,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/12: 29 workers on site. No incidents. One visitor sign-in.
+M-0271,2026-06-15 09:40,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),We can work with 50% if the 9 days for CO-07 are granted.
+M-0272,2026-06-15 16:08,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/15: 27 workers on site. Minor delay waiting on the lift. No incidents.
+M-0273,2026-06-16 07:32,Tom Becker (GC superintendent),Project group,Photos from today's walk are in the shared folder.
+M-0274,2026-06-16 11:16,Tom Becker (GC superintendent),Project group,Water truck on site for dust control.
+M-0275,2026-06-16 14:20,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Can you send the latest photos for the owner's monthly report?
+M-0276,2026-06-16 16:21,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/16: 31 workers on site. Minor delay waiting on the lift. No incidents.
+M-0277,2026-06-17 16:29,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/17: 33 workers on site. Minor delay waiting on the lift. No incidents.
+M-0278,2026-06-18 16:51,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/18: 30 workers on site. No incidents. Housekeeping good.
+M-0279,2026-06-19 08:26,Tom Becker (GC superintendent),Project group,Street sweeper scheduled per the city permit.
+M-0280,2026-06-19 16:20,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Owner accepts the 9 days for CO-07. Revised completion date for liquidated damages is October 13.
+M-0281,2026-06-19 16:29,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/19: 36 workers on site. No incidents.
+M-0282,2026-06-22 06:14,Sam Cho (mechanical sub),Tom Becker (GC superintendent),Can we get the lift Tuesday afternoon?
+M-0283,2026-06-22 10:00,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Agreed in principle. Please send the written amendment.
+M-0284,2026-06-22 14:08,Tom Becker (GC superintendent),Project group,Crane inspection passed this morning.
+M-0285,2026-06-22 16:53,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/22: 36 workers on site. No incidents. Deliveries on time.
+M-0286,2026-06-23 08:21,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Can you send the latest photos for the owner's monthly report?
+M-0287,2026-06-23 16:34,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/23: 35 workers on site. No incidents. Housekeeping good.
+M-0288,2026-06-24 11:09,Tom Becker (GC superintendent),Project group,Concrete truck arriving 7:30. Please keep the north gate clear.
+M-0289,2026-06-24 16:28,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/24: 35 workers on site. Minor delay waiting on the lift. No incidents.
+M-0290,2026-06-25 08:21,Tom Becker (GC superintendent),Project group,Dumpster swap requested for Tuesday.
+M-0291,2026-06-25 16:12,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/25: 33 workers on site. No incidents. Deliveries on time.
+M-0292,2026-06-26 07:36,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Sent a link to the photo folder.
+M-0293,2026-06-26 11:37,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Owner asked whether the lobby tile can be upgraded. Price only for now.
+M-0294,2026-06-26 11:47,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),I'll get a number from the tile sub.
+M-0295,2026-06-26 12:10,Marcus Hale (owner's rep),Dana Ruiz (GC project manager),Amendment drafted. Owner's counsel is reviewing.
+M-0296,2026-06-26 12:29,Dana Ruiz (GC project manager),Marcus Hale (owner's rep),Sent a link to the photo folder.
+M-0297,2026-06-26 16:22,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/26: 31 workers on site. No incidents. One visitor sign-in.
+M-0298,2026-06-29 16:43,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/29: 31 workers on site. Minor delay waiting on the lift. No incidents.
+M-0299,2026-06-30 16:40,Tom Becker (GC superintendent),Dana Ruiz (GC project manager),Daily log for 6/30: 27 workers on site. Minor delay waiting on the lift. No incidents.
+M-0300,2026-06-30 16:45,Dana Ruiz (GC project manager),Project group,"Steel topped out today. Thanks, everyone."

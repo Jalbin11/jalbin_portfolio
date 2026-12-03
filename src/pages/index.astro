@@ -1,0 +1,520 @@
+---
+import '@fontsource/archivo/800.css';
+import '@fontsource/archivo/900.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/eb-garamond/400.css';
+import '../styles/site.css';
+import { execSync } from 'node:child_process';
+import { createHash, createCipheriv, randomBytes } from 'node:crypto';
+import type { Intro } from '../data/intros.example';
+
+// Real intro notes live in src/data/intros.ts, which is gitignored because this
+// repo is public. Without it, the build uses the committed example file.
+const introFiles = import.meta.glob<{ intros: Intro[] }>('../data/intros*.ts', { eager: true });
+const intros = (introFiles['../data/intros.ts'] ?? introFiles['../data/intros.example.ts']).intros;
+
+// Encrypt each intro with AES-GCM; key = SHA-256("intro-key:" + slug), lookup id = SHA-256("intro-id:" + slug).
+const sealed = Object.fromEntries(intros.map((it) => {
+  const key = createHash('sha256').update('intro-key:' + it.slug).digest();
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', key, iv);
+  const body = Buffer.concat([c.update(JSON.stringify({ team: it.team, note: it.note, lead: it.lead })), c.final(), c.getAuthTag()]);
+  const id = createHash('sha256').update('intro-id:' + it.slug).digest('hex').slice(0, 20);
+  return [id, iv.toString('base64') + '.' + body.toString('base64')];
+}));
+
+let commit = 'local';
+let dirty = true;
+try {
+  commit = execSync('git rev-parse --short HEAD').toString().trim();
+  dirty = execSync('git status --porcelain').toString().trim().length > 0;
+} catch {}
+const built = new Date().toISOString().slice(0, 10);
+
+const stops = [
+  ['top', 'Thesis'],
+  ['work', 'Selected work'],
+  ['experts', 'Working with experts'],
+  ['more', 'More work'],
+  ['background', 'Background'],
+  ['contact', 'Say hello'],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jacob Albin · I build AI that shows its work</title>
+<meta name="description" content="Applied AI engineer in Dallas. I build AI systems that cite their sources, log what they did, and leave the final call to a person.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Jacob Albin · I build AI that shows its work">
+<meta property="og:description" content="CaseFlow, Berean, Existlist and more. Applied AI engineer at BusRight.">
+<meta property="og:url" content="https://jacob.albinautomation.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc20e'/%3E%3Ctext x='16' y='22.5' font-family='Arial' font-weight='900' font-size='17' text-anchor='middle' fill='%2315171c'%3EJA%3C/text%3E%3C/svg%3E">
+<script is:inline>try{if(localStorage.getItem('showwork')==='1')document.documentElement.classList.add('showwork')}catch(e){}</script>
+</head>
+<body>
+
+<nav class="spine" aria-label="Page sections">
+  <span class="fill" aria-hidden="true"></span>
+  <ol>
+    {stops.map(([id, label]) => <li><a href={`#${id}`} data-stop={id}><span>{label}</span></a></li>)}
+  </ol>
+</nav>
+
+<div class="dock">
+  <button type="button" class="where" id="whereBtn" aria-expanded="false" aria-controls="jump">Thesis ▴</button>
+  <button type="button" id="workBtn" aria-pressed="false">Show my work <kbd>W</kbd></button>
+</div>
+<div class="jump" id="jump" hidden>
+  {stops.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+</div>
+
+<main>
+<div class="intro" id="intro" hidden>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" id="introTeam"></span>
+      <p id="introNote"></p>
+    </div>
+    <button type="button" id="introClose" aria-label="Hide this note">Hide</button>
+  </div>
+</div>
+<script type="application/json" id="intros" set:html={JSON.stringify(sealed)}></script>
+<!-- HERO -->
+<section id="top" class="stage" data-label="01 · Thesis">
+  <div class="wrap stage-head">
+    <span class="eyebrow">Applied AI Engineer · BusRight · Dallas</span>
+    <h1>I build AI that shows its <span class="hl">work.</span></h1>
+    <div class="stage-side">
+      <p class="lede">I started in operations at Nike and BusRight, and now build AI for records that have to be handled carefully: student data, legal evidence, patient scans. What I build cites its sources, logs what it did, and leaves the final call to a person.</p>
+      <div class="btns">
+        <a class="btn solid" href="#work">See the work</a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <aside class="note"><b>Note · why the hero is a live case file</b>Every AI résumé says "RAG, agents, evals." This shows the parts that make AI trustworthy, running for real: search over 300 messages from an invented construction dispute, citations wired to their sources, and a SHA-256 hash chain. Change a word in the evidence and the log catches it. Nothing here calls a server.</aside>
+  </div>
+  <div class="wallzone" id="wallzone">
+    <canvas id="wall" aria-hidden="true"></canvas>
+    <svg id="wires" aria-hidden="true"></svg>
+    <div class="walltip" id="walltip" hidden></div>
+    <div class="wrap wall-grid">
+      <section class="console" id="console" aria-label="Live demo: search a case file, cite sources, log every answer">
+        <div class="console-head"><span>Case file · 300 texts · synthetic</span><span>fingerprint <code id="fp">…</code></span></div>
+        <form id="ask" class="ask">
+          <label for="askIn">Ask the evidence</label>
+          <div><input id="askIn" autocomplete="off" spellcheck="false" placeholder="Did the owner agree to pay for overtime?"><button type="submit">Search</button></div>
+        </form>
+        <div class="suggest" aria-label="Example questions">
+          <button type="button" data-ask="When was formal notice of delay sent?">Notice of delay</button>
+          <button type="button" data-ask="Why did the inspection fail?">Failed inspection</button>
+          <button type="button" data-ask="What happened with the steel delivery?">Steel delivery</button>
+        </div>
+        <ol class="hits" id="hits" aria-live="polite"><li class="none">Loading 300 messages…</li></ol>
+        <div class="ledger">
+          <div class="ledger-head"><span>Hash-chained log</span><button type="button" id="tamper" disabled>Change one word in a cited message</button></div>
+          <ol class="chain" id="chain"></ol>
+          <p class="wstatus" id="wallStatus" aria-live="polite"></p>
+        </div>
+        <p class="fine">Search, citations and hashing run in this tab. <a href="/lab/private-ai/">Have a model write the answer, also in your browser →</a></p>
+      </section>
+    </div>
+  </div>
+</section>
+<section class="now" aria-label="Right now">
+  <div class="wrap">
+    <span><b>Now:</b> Applied AI Engineer at BusRight</span>
+    <span><b>Shipping:</b> Berean to the App Store</span>
+    <span><b>Running:</b> Existlist, a daily game with real players</span>
+  </div>
+</section>
+
+<!-- SELECTED WORK -->
+<section id="work" class="band" data-label="02 · Selected work">
+  <div class="wrap sec">
+    <div class="head">
+      <h2 class="h2">Selected work</h2>
+      <span class="eyebrow">Shipped, with real users</span>
+    </div>
+    <aside class="note"><b>Note · how these three were picked</b>Out of about fifteen projects, these are the ones that shipped and have users. Each also shows a different way of making AI checkable: a hash chain, a citation check, and moving the model out of the request path entirely. CaseFlow's real data can't leave the firm, so its demo is a separate public build on invented messages.</aside>
+
+    <article class="project" id="caseflow">
+      <div>
+        <span class="chip" style="background:#d1361f">CaseFlow · legal evidence</span>
+        <h3>Private evidence review for a law firm</h3>
+        <p>A desktop workstation that turns a 72 GB phone extraction into a hashed, reviewable evidence set. A local AI agent does the first pass and cites every message it relies on, and nothing leaves the machine. I demoed it in my BusRight interview.</p>
+        <div class="stats">
+          <div><b>72 GB+</b><span>phone data culled to a review set</span></div>
+          <div><b>0</b><span>files sent off the machine</span></div>
+          <div><b>28.7k</b><span>lines of tested Python</span></div>
+        </div>
+        <div class="tags"><span>PyQt6</span><span>SQLite FTS5</span><span>Ollama</span><span>Hash-chained log</span></div>
+        <details class="cs">
+          <summary>How it works</summary>
+          <dl>
+            <dt>Problem</dt><dd>The firm was paying to have whole phone backups processed, then spending weeks reading years of texts by hand. Sending privileged evidence to a cloud AI wasn't an option.</dd>
+            <dt>Build</dt><dd>Parsers load the extraction into SQLite with full-text search. A small local model answers questions, and every answer has to point at specific message IDs a lawyer can open.</dd>
+            <dt>Trust</dt><dd>Every import, tag and answer is appended to a hash chain, so an edit after the fact is detectable. The model suggests; the lawyer decides what goes in the production.</dd>
+            <dt>Demo</dt><dd>The real cases can't be shown, so I built a public version on invented messages. A 2B model runs inside your browser tab, cites message IDs, strikes fake ones, and keeps a hash-chained log you can try to tamper with.</dd>
+          </dl>
+        </details>
+        <div class="links"><a href="/lab/private-ai/" style="color:#ff9b85">Try it in your browser ↗</a><span class="mono" style="font-size:13px;color:var(--band-muted);font-weight:400;align-self:center">about a 1 GB one-time model download</span></div>
+      </div>
+      <div class="mock" aria-label="Illustration of CaseFlow's evidence chat">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:12px"><span>CASE · DEMO-0142</span><span style="color:#7a6e57">2,780 messages · 359 threads</span></div>
+        <div class="q">When did the contractor first mention the delay?</div>
+        <div class="a">First mention is March 4, in a text to the site manager <span class="cite">#2041</span>. It comes up again on March 11 <span class="cite">#2177</span>.</div>
+        <small>llama3.2:3b · local · logged to hash chain ✓</small>
+        <small>Mockup on synthetic data.</small>
+      </div>
+    </article>
+
+    <article class="project" id="berean">
+      <div>
+        <span class="chip" style="background:#1f5eff">Berean · grounded AI</span>
+        <h3>A Bible-study AI that checks its own citations</h3>
+        <p>Chatbots invent verses. Berean answers from the passage you have open, checks every reference, and strikes through any that don't exist. It runs on-device, on your own model server, or on a hosted demo, and every answer says which model ran where.</p>
+        <div class="stats">
+          <div><b>100%</b><span>valid citations across 4 models in evals</span></div>
+          <div><b>Trap verse</b><span>planted in the test set to catch fakes</span></div>
+          <div><b>11</b><span>translations, no account needed</span></div>
+        </div>
+        <div class="tags"><span>Expo</span><span>llama.cpp</span><span>Workers AI</span><span>Eval suite</span></div>
+        <details class="cs">
+          <summary>How it works</summary>
+          <dl>
+            <dt>Problem</dt><dd>People study the Bible with chatbots that confidently quote verses that don't exist.</dd>
+            <dt>Build</dt><dd>The model answers from the passage on screen. After it writes, every reference is checked against the real chapter and verse counts, and anything invalid is struck through, not hidden.</dd>
+            <dt>Evals</dt><dd>A fixed question set with a planted fake verse runs against each model. A model that "finds" the trap fails.</dd>
+            <dt>Choice</dt><dd>The answer footer names the model and where it ran, so nobody has to guess whether their question left the phone.</dd>
+          </dl>
+        </details>
+        <div class="links"><a href="https://berean.albinautomation.com" style="color:#9fbaff">Try the beta ↗</a></div>
+      </div>
+      <div class="phone">
+        <img src="/img/berean-answer.jpg" width="780" height="1688" loading="lazy" alt="Berean answering a question about Romans 5, with model, latency and grounding shown under the answer">
+      </div>
+    </article>
+
+    <article class="project" id="existlist">
+      <div>
+        <span class="chip" style="background:#0f7a4f">Existlist · consumer game</span>
+        <h3>A daily game that scores without calling a model</h3>
+        <p>Draft five real people or characters into a crisis and get scored out of 100. I profiled 214k entities offline into trait vectors, so scoring is instant, free to run, and every pick comes with a fact you can check. Built with my brother Eli, who designs it.</p>
+        <div class="stats">
+          <div><b>214k</b><span>people and characters profiled once</span></div>
+          <div><b>0</b><span>model calls per play</span></div>
+          <div><b>1,778</b><span>test assertions on scoring</span></div>
+        </div>
+        <div class="tags"><span>Cloudflare Workers</span><span>Neon Postgres</span><span>Wikidata</span></div>
+        <details class="cs">
+          <summary>How it works</summary>
+          <dl>
+            <dt>Problem</dt><dd>Calling a model on every play would be slow, cost money per player, and give different scores for the same picks.</dd>
+            <dt>Build</dt><dd>The AI work happens once, at build time: entities from Wikidata are profiled into trait vectors. At play time, scoring is plain math on those vectors.</dd>
+            <dt>Trust</dt><dd>Each pick shows the fact it was scored on, and the scoring rules are pinned down by tests.</dd>
+            <dt>Team</dt><dd>Eli designs; his notes come in by email and get built automatically. More on that below.</dd>
+          </dl>
+        </details>
+        <div class="links"><a href="https://existlist.party" style="color:#7fe0b3">Play today's game ↗</a></div>
+      </div>
+      <div style="display:flex;align-items:center">
+        <img src="/img/existlist.jpg" width="1920" height="1080" loading="lazy" style="border-radius:12px" alt="Existlist result screen: a crew score of 86 out of 100 with five approved picks">
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- EXPERTS -->
+<section id="experts" class="wrap sec" data-label="03 · Working with experts">
+  <div class="head">
+    <h2 class="h2">How I work with experts</h2>
+    <span class="eyebrow">Their judgment, my systems</span>
+  </div>
+  <div class="panel">
+    <div>
+      <p>The people who know the domain shouldn't be waiting on an engineer. I build loops where their feedback goes straight into the system, and their time goes to decisions.</p>
+      <p>On Existlist, Eli emails design ideas and UX notes whenever they come to him. An agent picks them up on a schedule, batches them, and builds each one. By the time I sit down there's a working change for each note, with the reply to him already drafted. I review and approve; he sees it live.</p>
+      <p>I do the same with clients: set them up with their own AI tools, coach them to use them well, and give them one-tap approve, hold or reject on anything that ships.</p>
+    </div>
+    <ol class="loop" aria-label="The feedback loop, step by step">
+      <li><span>01</span><span><b>Expert sends a note</b><small>Email, screenshot or sketch</small></span></li>
+      <li><span>02</span><span><b>Agent plans and builds it</b><small>Batched on a schedule, each on its own branch</small></span></li>
+      <li><span>03</span><span><b>I review the change</b><small>With a preview and a drafted reply</small></span></li>
+      <li><span>04</span><span><b>It ships, and they're told</b><small>The expert sees their idea live</small></span></li>
+    </ol>
+  </div>
+  <aside class="note"><b>Note · why this section exists</b>Building is getting cheap. Getting the right person's judgment into the build quickly is still the hard part, and it's most of what I do with clients.</aside>
+</section>
+
+<!-- MORE WORK -->
+<section id="more" class="wrap sec" style="padding-top:24px" data-label="04 · More work">
+  <div class="head">
+    <h2 class="h2">More work</h2>
+    <span class="eyebrow">Client builds, experiments, research</span>
+  </div>
+  <aside class="note"><b>Note · on Implanta and the vinyl shop</b>Two of these have no AI in them at all. Knowing when a model is the wrong tool, and when the smallest version is the right one, is part of the job.</aside>
+  <div class="grid">
+    <div class="card media">
+      <img src="/img/implanta.jpg" width="1920" height="1080" loading="lazy" alt="Implanta Studio showing a surgical guide built on a generated jaw">
+      <div>
+        <div class="kind"><span class="dot" style="background:#6b4bd6"></span><span class="eyebrow">Client build</span></div>
+        <h3>Implanta</h3>
+        <p>Surgical-guide planning for a dental lab. Scan matching to about 0.3 mm, 187 tests, no network calls. No AI on purpose: this problem needed geometry and a sign-off, not a model.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kind"><span class="dot" style="background:#1f5eff"></span><span class="eyebrow">Agent research</span></div>
+      <h3>ARENA</h3>
+      <p>Several coding agents race the same task in separate forks. Tests and a reviewer model score each attempt, and the best one merges.</p>
+      <div class="tags"><span>Durable Objects</span><span>Multi-agent evals</span></div>
+    </div>
+    <div class="card">
+      <div class="kind"><span class="dot" style="background:#d1361f"></span><span class="eyebrow">Product</span></div>
+      <h3>Orph</h3>
+      <p>An AI ops hub for creative teams that reads Linear, Slack and Notion over MCP to answer "where is this release?"</p>
+      <div class="tags"><span>Next.js</span><span>MCP</span></div>
+    </div>
+    <div class="card">
+      <div class="kind"><span class="dot" style="background:#c98a0b"></span><span class="eyebrow">Right-sized client tool</span></div>
+      <h3>A custom vinyl shop's order intake</h3>
+      <p>A one-person vinyl-cutting shop needed customers to send designs without long email threads. I kept it small on purpose: an upload form, an order queue and status updates. The owner prints; the tool keeps orders straight.</p>
+      <div class="tags"><span>React</span><span>Supabase</span></div>
+    </div>
+    <div class="card">
+      <div class="kind"><span class="dot" style="background:#0f7a4f"></span><span class="eyebrow">Agent guardrails</span></div>
+      <h3>rent-agent</h3>
+      <p>Paper-trading agents that must earn back their own AI costs. They can only propose trades; a separate risk gate decides.</p>
+    </div>
+    <div class="card">
+      <div class="kind"><span class="dot" style="background:var(--muted)"></span><span class="eyebrow">Research · negative result</span></div>
+      <h3>footprint</h3>
+      <p>Can free satellite imagery predict store revenue? A placebo test said no, and I wrote up why.</p>
+    </div>
+    <div class="card ink">
+      <span class="eyebrow">Homelab</span>
+      <h3>A small agent setup on recycled office PCs</h3>
+      <p>A control plane hands out tasks, an approval gate checks anything before it leaves the house, and every action is logged. Scheduled agents plan the week and open pull requests I review from Slack.</p>
+      <div class="arch" aria-label="Simplified architecture"><span>Slack</span><i>→</i><span>control plane</span><i>→</i><span>workers</span><i>→</i><span class="gate">approval gate</span></div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Chess</span>
+      <h3>A coach for my own mistakes</h3>
+      <p>Synced my games, ran them through Stockfish, grouped the positions I kept losing, and sent a morning digest. It worked better than my follow-through did.</p>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Free tools</span>
+      <h3>Local-only utilities</h3>
+      <p>A CSV mapper and a SQL workbench that run entirely in your browser. Your file never uploads anywhere.</p>
+      <div class="links" style="font-size:15px"><a href="https://albinautomation.com/solutions/csv-mapper">CSV Mapper ↗</a><a href="https://albinautomation.com/case-studies/local-sql-ide">SQL workbench ↗</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- BACKGROUND -->
+<section id="background" style="background:var(--panel);border-block:1px solid var(--line)" data-label="05 · Background">
+  <div class="wrap sec">
+    <div class="head">
+      <h2 class="h2">Background</h2>
+      <span class="eyebrow">Operations → applied AI</span>
+    </div>
+    <div class="route" id="route">
+      <div class="route-in">
+        <div class="route-track" aria-hidden="true"><i></i><b></b></div>
+        <ol>
+          <li class="stop"><i></i><span class="yr">2019–2023</span><b>Baylor</b><span>BBA, MIS + Supply Chain. Data viz certificate.</span></li>
+          <li class="stop"><i></i><span class="yr">2022–2024</span><b>Veryable</b><span>Strategy intern, then product analyst.</span></li>
+          <li class="stop"><i></i><span class="yr">2024–2025</span><b>Nike</b><span>Warehouse control systems across North American DCs.</span></li>
+          <li class="stop"><i></i><span class="yr">2025</span><b>BusRight · Ops</b><span>Operations engineering for school transportation.</span></li>
+          <li class="stop here"><i></i><span class="yr">now</span><b>BusRight · AI</b><span>Applied AI Engineer.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="jobs">
+      <div class="job">
+        <div><b>BusRight</b><span class="mono" style="font-size:13px;color:var(--muted)">2025 – now</span></div>
+        <div><b style="font-size:17px">Operations Engineer → Applied AI Engineer</b><p>Started on the operations side of school transportation software and moved into building its AI systems, working with student records that have to be handled carefully.</p></div>
+      </div>
+      <div class="job">
+        <div><b>Nike</b><span class="mono" style="font-size:13px;color:var(--muted)">Apr 2024 – Jun 2025</span></div>
+        <div><b style="font-size:17px">Business Systems Analyst, Warehouse Control Systems</b><ul><li>Supported a 500-unit robot fleet that ran at 99.99% uptime across North American DCs.</li><li>Automated weekly KPI reporting in Python and SQL for 150+ stakeholders.</li><li>Helped integrate a $2M+ auto-packaging line with a $15M sorter; resolved 90+ incidents.</li></ul></div>
+      </div>
+      <div class="job">
+        <div><b>Veryable</b><span class="mono" style="font-size:13px;color:var(--muted)">May 2022 – Feb 2024</span></div>
+        <div><b style="font-size:17px">Business Analyst, Product · Strategy Intern</b><ul><li>Planned the Autofill matching change: +6% daily fulfillment, $3.6M ARR projected, from A/B tests on 120M+ rows.</li><li>Built an Amplitude-to-Snowflake pipeline; managed 15 features.</li></ul></div>
+      </div>
+      <div class="job">
+        <div><b>Albin Automation</b><span class="mono" style="font-size:13px;color:var(--muted)">2025 – now · side business</span></div>
+        <div><b style="font-size:17px">Founder</b><p>Private AI and automation for professionals who handle confidential records, including CaseFlow and Implanta. <a href="https://albinautomation.com">albinautomation.com ↗</a></p></div>
+      </div>
+      <div class="job">
+        <div><b>Baylor University</b><span class="mono" style="font-size:13px;color:var(--muted)">2023</span></div>
+        <div><b style="font-size:17px">BBA, Management Information Systems and Supply Chain Management</b><p>Certificate in Data Visualization and Geospatial Analysis. Club water polo goalie, and six summers on staff at Camp Longhorn, the last as a senior head counselor.</p></div>
+      </div>
+    </div>
+    <aside class="note"><b>Note · why BusRight is short</b>The work there involves student data and an employer's internal systems, so I keep specifics for conversations, not a public page.</aside>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="wrap end" data-label="06 · Say hello">
+  <div>
+    <h2>Want to see any of this running?</h2>
+    <p style="font-size:17px;color:var(--body)">I'm glad to walk through a live demo.</p>
+    <div class="mail"><code id="addr">jacob@albinautomation.com</code><button type="button" id="copy">Copy</button></div>
+    <div class="links" style="font-size:16px"><a href="https://www.linkedin.com/in/jacob-albin-540b80196/">LinkedIn ↗</a><a href="https://github.com/Jalbin11">GitHub ↗</a></div>
+    <aside class="note"><b>Note · this site is part of the work</b>No nav bar and no footer: the line on the left is the map. "Show my work" replaced the old night-mode button; dark mode now just follows your system. Fonts are self-hosted so the page makes no third-party requests, and the receipt on the right is measured in your browser, not typed in.</aside>
+  </div>
+  <div class="receipt" aria-label="Receipt for this page, measured in your browser">
+    <h3>Receipt · this page</h3>
+    <dl>
+      <dt>Built</dt><dd>{built}</dd>
+      <dt>Commit</dt><dd>{dirty ? 'draft build' : <a href={`https://github.com/Jalbin11/jalbin_portfolio/commit/${commit}`}>{commit}</a>}</dd>
+      <hr>
+      <dt>Requests</dt><dd id="r-req">…</dd>
+      <dt>Third-party hosts</dt><dd id="r-3p">…</dd>
+      <dt>Trackers / cookies</dt><dd id="r-ck">…</dd>
+      <dt>Script</dt><dd id="r-js">…</dd>
+      <hr>
+      <dt class="total">Page weight so far</dt><dd class="total" id="r-tot">…</dd>
+      <dt>Ready in</dt><dd id="r-time">…</dd>
+    </dl>
+    <p>Measured just now with the Performance API.</p>
+  </div>
+</section>
+</main>
+
+<script>
+  import { initWall } from '../scripts/wall';
+  initWall().catch((e) => { console.error(e); const h = document.getElementById('hits'); if (h) h.innerHTML = '<li class="none">The live demo could not load here. The lab version is linked below.</li>'; });
+
+  // ---- show my work ----
+  const root = document.documentElement;
+  const workBtn = document.getElementById('workBtn')!;
+  const syncWork = () => workBtn.setAttribute('aria-pressed', String(root.classList.contains('showwork')));
+  const toggleWork = () => {
+    root.classList.toggle('showwork');
+    syncWork();
+    try { localStorage.setItem('showwork', root.classList.contains('showwork') ? '1' : '0'); } catch {}
+  };
+  workBtn.addEventListener('click', toggleWork);
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key.toLowerCase() === 'w' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) toggleWork();
+  });
+  syncWork();
+
+  // ---- spine + mobile jump menu ----
+  const ids = ['top', 'work', 'experts', 'more', 'background', 'contact'];
+  const labels: Record<string, string> = { top: 'Thesis', work: 'Selected work', experts: 'Working with experts', more: 'More work', background: 'Background', contact: 'Say hello' };
+  const secs = ids.map((id) => document.getElementById(id)!);
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.spine a')];
+  const fill = document.querySelector<HTMLElement>('.spine .fill')!;
+  const list = document.querySelector<HTMLElement>('.spine ol')!;
+  const whereBtn = document.getElementById('whereBtn')!;
+  const jump = document.getElementById('jump')!;
+  const bands = [document.getElementById('top')!, document.getElementById('work')!];
+  const route = document.getElementById('route')!;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const mid = innerHeight * 0.4;
+    let cur = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) cur = i; });
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === cur)));
+    whereBtn.textContent = labels[ids[cur]] + ' ▴';
+    const max = document.documentElement.scrollHeight - innerHeight;
+    fill.style.height = `${Math.min(1, scrollY / Math.max(1, max)) * (list.clientHeight - 12)}px`;
+    const brs = bands.map((b) => b.getBoundingClientRect());
+    links.forEach((a) => { const r = a.getBoundingClientRect(); a.classList.toggle('dark-on', brs.some((br) => r.top > br.top && r.bottom < br.bottom)); });
+    const rr = route.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (innerHeight - rr.top) / (innerHeight * 0.7)));
+    route.style.setProperty('--p', String(p));
+    route.style.setProperty('--q', String(Math.max(0, (p - 0.76) / 0.24)));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) route.style.setProperty('--p', '1');
+  update();
+  whereBtn.addEventListener('click', () => {
+    const open = jump.hidden;
+    jump.hidden = !open;
+    whereBtn.setAttribute('aria-expanded', String(open));
+  });
+  jump.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'A') { jump.hidden = true; whereBtn.setAttribute('aria-expanded', 'false'); } });
+
+  // ---- copy email ----
+  document.getElementById('copy')!.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(document.getElementById('addr')!.textContent!); b.textContent = 'Copied'; }
+    catch { getSelection()?.selectAllChildren(document.getElementById('addr')!); b.textContent = 'Selected'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  });
+
+  // ---- private intro links (#to-<slug>) ----
+  const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const sha = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const hex = (u: Uint8Array) => [...u].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const showIntro = async (slug: string) => {
+    try {
+      const table = JSON.parse(document.getElementById('intros')!.textContent || '{}');
+      const blob = table[hex(await sha('intro-id:' + slug)).slice(0, 20)];
+      if (!blob) return false;
+      const [iv, body] = blob.split('.');
+      const key = await crypto.subtle.importKey('raw', await sha('intro-key:' + slug), 'AES-GCM', false, ['decrypt']);
+      const data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(iv) }, key, b64(body))));
+      document.getElementById('introTeam')!.textContent = 'For the ' + data.team;
+      document.getElementById('introNote')!.textContent = data.note;
+      document.getElementById('intro')!.hidden = false;
+      const lead = data.lead && document.getElementById(data.lead);
+      const first = document.querySelector('#work .project');
+      if (lead && first && lead !== first) first.before(lead);
+      return true;
+    } catch { return false; }
+  };
+  const introSlug = (() => {
+    const m = location.hash.match(/^#to-([a-z0-9-]{1,60})$/i);
+    if (m) { try { sessionStorage.setItem('intro', m[1].toLowerCase()); } catch {} return m[1].toLowerCase(); }
+    try { return sessionStorage.getItem('intro'); } catch { return null; }
+  })();
+  const tryIntro = (slug: string | null) => {
+    if (slug) showIntro(slug).then((ok) => { if (ok && location.hash.startsWith('#to-')) history.replaceState(null, '', location.pathname); });
+  };
+  tryIntro(introSlug);
+  addEventListener('hashchange', () => {
+    const m = location.hash.match(/^#to-([a-z0-9-]{1,60})$/i);
+    if (m) { try { sessionStorage.setItem('intro', m[1].toLowerCase()); } catch {} tryIntro(m[1].toLowerCase()); }
+  });
+  document.getElementById('introClose')!.addEventListener('click', () => {
+    document.getElementById('intro')!.hidden = true;
+    try { sessionStorage.removeItem('intro'); } catch {}
+  });
+
+  // ---- live receipt ----
+  const kb = (n: number) => (n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(2)} MB`);
+  const receipt = () => {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const res = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+    const size = (r: PerformanceResourceTiming) => r.encodedBodySize || r.transferSize || 0;
+    const hosts = new Set(res.map((r) => new URL(r.name).host).filter((h) => h !== location.host));
+    const js = res.filter((r) => r.initiatorType === 'script' || /\.js(\?|$)/.test(r.name)).reduce((s, r) => s + size(r), 0);
+    const total = res.reduce((s, r) => s + size(r), nav ? size(nav as unknown as PerformanceResourceTiming) : 0);
+    const set = (id: string, v: string) => (document.getElementById(id)!.textContent = v);
+    set('r-req', String(res.length + 1));
+    set('r-3p', String(hosts.size));
+    set('r-ck', document.cookie ? 'some' : '0 / 0');
+    set('r-js', js ? `${(js / 1024).toFixed(1)} KB` : 'inline');
+    set('r-tot', kb(total));
+    set('r-time', nav ? `${Math.round(nav.domContentLoadedEventEnd)} ms` : 'n/a');
+  };
+  if (document.readyState === 'complete') receipt(); else addEventListener('load', () => setTimeout(receipt, 50));
+  new IntersectionObserver((es) => es[0].isIntersecting && receipt()).observe(document.querySelector('.receipt')!);
+</script>
+</body>
+</html>
