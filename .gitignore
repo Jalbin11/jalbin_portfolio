@@ -10,3 +10,4 @@ src/data/intros.ts
 !public/**/*.png
 cutover-review.html
 portfolio-refresh.html
+src/data/rates.ts
