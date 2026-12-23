@@ -27,7 +27,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-export async function initWall() {
+export async function initWall(startPack: PackKey = 'bible') {
   const zone = $('#wallzone');
   const canvas = $<HTMLCanvasElement>('#wall');
   const wires = $<SVGSVGElement>('#wires');
@@ -500,7 +500,9 @@ export async function initWall() {
   }
 
   await document.fonts.load('10px "IBM Plex Mono"').catch(() => {});
-  const first = await loadPack('bible');
+  packBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pack === startPack)));
+  if (startPack !== 'bible') verdictEl.textContent = 'Loading 2,339 emails…';
+  const first = await loadPack(startPack);
   zone.classList.add('ready');
   await usePack(first);
 }
