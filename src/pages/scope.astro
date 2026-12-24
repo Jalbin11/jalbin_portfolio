@@ -65,8 +65,12 @@ const industryOpts = industries.map((i) => [i.key, i.label]);
   @media (max-width:899px){.out{position:static}}
   .out h2{font-size:22px}
   .price{display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed var(--line);padding-bottom:16px}
+  .nums{display:flex;gap:8px 28px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 6px}
+  .nums div{display:flex;flex-direction:column}
+  .nums div[hidden]{display:none}
   .price b{font:900 clamp(30px,6vw,40px)/1.05 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
   .price span{color:var(--muted);font-size:14px}
+  .price .terms{color:var(--body)}
   .out h3{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
   .out ol,.out ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.5}
   .out .ph{font-weight:600}
@@ -90,7 +94,7 @@ const industryOpts = industries.map((i) => [i.key, i.label]);
   <div class="wrap">
     <span class="eyebrow">Albin Automation · demo</span>
     <h1>What do you need built?</h1>
-    <p>Pick what's closest. You'll get a starting scope and a rough price range to talk through. Nothing on this page is sent anywhere. <a href="/" id="back">Back to the site</a></p>
+    <p>Pick what's closest. You'll get a starting scope and a price to talk through. The prototype is free. Nothing on this page is sent anywhere. <a href="/" id="back">Back to the site</a></p>
   </div>
 </header>
 
@@ -145,30 +149,37 @@ const industryOpts = industries.map((i) => [i.key, i.label]);
     </div>
   </form>
 
-  <section class="out" id="out" aria-live="polite" aria-label="Starting scope and price range">
+  <section class="out" id="out" aria-live="polite" aria-label="Starting scope and price">
     <div class="price">
-      <span class="eyebrow">Ballpark for a first version</span>
-      <b id="range">…</b>
+      <span class="eyebrow">Starting price</span>
+      <div class="nums">
+        <div><b id="setup">…</b><span id="setupNote">setup, one time</span></div>
+        <div id="monthlyBox"><b id="monthly">…</b><span>a month</span></div>
+      </div>
+      <span class="terms" id="terms"></span>
       <span id="time"></span>
-      <span id="monthly"></span>
     </div>
     <div>
       <h3>Starting scope</h3>
       <ol id="plan"></ol>
+    </div>
+    <div>
+      <h3>What I need from you</h3>
+      <ul id="need"></ul>
     </div>
     <div id="measureBox">
       <h3>How we'd know it worked</h3>
       <ul id="measure"></ul>
     </div>
     <div>
-      <h3>What moves the number</h3>
+      <h3>How the price adds up</h3>
       <ul id="moves"></ul>
     </div>
     <div class="acts">
       <button type="button" id="copy">Copy summary</button>
       <button type="button" id="reset">Start over</button>
     </div>
-    <p class="fine">A starting point for a conversation, not a quote. The real number comes after a short look at how the work is done today.</p>
+    <p class="fine">A starting point for a conversation, not a quote. The price is confirmed after the free prototype, before you pay anything.</p>
   </section>
 </main>
 <div class="bar" id="bar" aria-hidden="true"><b id="barRange">…</b><a href="#out" tabindex="-1">See the scope ↓</a></div>
@@ -185,7 +196,6 @@ const industryOpts = industries.map((i) => [i.key, i.label]);
   }
   var by = function (list, key) { return list.find(function (x) { return x.key === key; }) || list[0]; };
   var money = function (n) { return '$' + n.toLocaleString('en-US'); };
-  var round = function (n) { return Math.round(n / rates.roundTo) * rates.roundTo; };
   var li = function (el, items) {
     el.textContent = '';
     items.forEach(function (t) {
@@ -203,50 +213,81 @@ const industryOpts = industries.map((i) => [i.key, i.label]);
   function render() {
     var d = new FormData(f);
     var t = by(rates.types, d.get('type'));
+    var free = t.setup === 0;
     var people = by(rates.people, d.get('people'));
     var systems = by(rates.systems, d.get('systems'));
     var timing = by(rates.timing, d.get('timing'));
     var priv = d.get('private') === 'on';
     var picked = d.getAll('goal');
-    var factor = people.factor * systems.factor * timing.factor * (priv ? rates.privateFactor : 1);
-    var low = round(t.low * factor), high = Math.max(low + rates.roundTo, round(t.high * factor));
-    var w0 = t.weeks[0], w1 = Math.ceil(t.weeks[1] * systems.factor * (people.factor >= 1.5 ? 1.25 : 1));
-    var weeks = w0 === w1 ? w0 + (w0 === 1 ? ' week' : ' weeks') : w0 + '–' + w1 + ' weeks';
 
-    $('range').textContent = money(low) + ' – ' + money(high);
-    $('barRange').textContent = money(low) + ' – ' + money(high);
-    $('time').textContent = 'About ' + weeks + ', including a week to learn how the work is done today.';
-    $('monthly').textContent = t.monthly ? 'Then about ' + money(t.monthly[0]) + '–' + money(t.monthly[1]) + ' a month to host and support it, or you run it yourself.' : '';
+    // Base price plus fixed amounts for size. Nothing multiplies.
+    var adds = [];
+    if (people.setup) adds.push([people.label + ' people', people.setup, people.monthly || 0]);
+    if (systems.setup) adds.push([systems.label + ' systems to connect', systems.setup, systems.monthly || 0]);
+    if (priv) adds.push(['Runs on your own machines', rates.private.setup, rates.private.monthly]);
+    if (timing.setup) adds.push(['Rush start', timing.setup, 0]);
+    var setup = t.setup, monthly = t.monthly;
+    if (!free) adds.forEach(function (a) { setup += a[1]; monthly += a[2]; });
+    var w0 = t.weeks[0], w1 = t.weeks[1] + (systems.setup ? 1 : 0) + (people.setup >= 1000 ? 1 : 0);
+    var weeks = w0 === w1 ? w0 + ' weeks' : w0 + '–' + w1 + ' weeks';
+    var price = free ? 'Free' : money(setup) + ' + ' + money(monthly) + '/mo';
 
-    var build = t.build.slice();
-    if (priv) build.push('Runs on your own computer or server, with nothing sent to an outside AI service');
-    if (systems.factor > 1) build.push('Connections to your ' + systems.label.toLowerCase() + ' systems');
-    var plan = [['Week 1:', 'sit with the people who do this today, collect 10–20 real examples, and agree on what done looks like.']];
-    plan.push(['Build:', 'a first version with', build]);
-    plan.push(['Hand-off:', 'training for the team, a one-page how-to, and 30 days of fixes included.']);
+    $('setup').textContent = free ? 'Free' : money(setup);
+    $('setupNote').textContent = free ? 'no cost, no commitment' : 'setup, one time';
+    $('monthlyBox').hidden = free;
+    $('monthly').textContent = money(monthly);
+    $('barRange').textContent = price;
+    $('terms').textContent = free
+      ? 'A working demo on your sample data, usually within a couple of days. If it isn’t useful, you owe nothing.'
+      : 'Half the setup to start, half once it’s live and working. The monthly covers hosting, fixes and small changes; cancel any time after ' + rates.cancelAfterMonths + ' months.';
+    $('time').textContent = free ? '' : 'Live in about ' + weeks + ' after the free prototype.';
+
+    var plan;
+    var proto = ['First, free:', 'a working prototype on your sample data, usually within a couple of days.'];
+    if (free) {
+      plan = [['Prototype:', 'a working demo with', t.build], ['Then:', 'if you want the real thing, we pick what it becomes and agree the price before any work is paid for.']];
+    } else {
+      var build = t.build.slice();
+      if (priv) build.push('Runs on your own computer or server, with nothing sent to an outside AI service');
+      if (systems.setup) build.push('Connections to your ' + systems.label.toLowerCase() + ' systems');
+      plan = [
+        proto,
+        ['Week 1:', 'sit with the people who do this today and agree on what done looks like. First half of the setup.'],
+        ['Build:', 'a first version with', build],
+        ['Go live:', 'training for the team and a one-page how-to. Second half of the setup once it’s working; the monthly starts here.'],
+      ];
+    }
     li($('plan'), plan);
+
+    var need = free
+      ? ['20 minutes to show me how it’s done today', 'A few real examples (names can be blanked out)']
+      : ['About 2 hours in week one: show me how it’s done today and send 10–20 real examples', 'A 15-minute check-in each week until it’s live', 'One person who can say yes to changes'];
+    if (!free && (systems.setup || t.key === 'connect')) need.push('Access to the systems it touches, or exports from them');
+    li($('need'), need);
 
     var measures = goals.filter(function (g) { return picked.indexOf(g[0]) >= 0; }).map(function (g) { return g[2]; });
     $('measureBox').hidden = !measures.length;
     li($('measure'), measures);
 
-    var moves = [];
-    if (people.factor > 1) moves.push('More people means more roles, sign-in and training.');
-    moves.push('Each extra system to connect adds work, mostly in testing.');
-    moves.push('Messy, scanned or handwritten data takes longer than clean exports.');
-    if (priv) moves.push('Running on your own machines adds setup, and saves on per-use AI fees later.');
-    if (timing.key === 'asap') moves.push('A rush start pushes other work aside, so it costs a little more.');
-    if (t.key !== 'prototype') moves.push('Starting with a one- or two-week prototype lowers the risk before the full build.');
+    var moves;
+    if (free) moves = ['The prototype is free at any size. Size only changes the price of the real build.'];
+    else {
+      moves = [t.label + ': ' + money(t.setup) + ' setup + ' + money(t.monthly) + '/mo'];
+      adds.forEach(function (a) { moves.push(a[0] + ': +' + money(a[1]) + (a[2] ? ' and +' + money(a[2]) + '/mo' : '')); });
+      moves.push('Messy, scanned or handwritten data can take longer. If so, you’ll hear it after the prototype, before you pay anything.');
+    }
     li($('moves'), moves);
 
     var ind = $('industry');
+    var line = function (p) { return '- ' + p[0] + ' ' + p[1] + (p[2] ? '\n' + p[2].map(function (x) { return '    - ' + x; }).join('\n') : ''); };
     state = [
       'Project: ' + t.label + (d.get('job') ? ' — ' + d.get('job') : ''),
       ind.value ? 'Industry: ' + ind.options[ind.selectedIndex].text : '',
-      'Size: ' + people.label + ' people, ' + systems.label.toLowerCase() + ' systems' + (priv ? ', on their own machines' : ''),
+      free ? '' : 'Size: ' + people.label + ' people, ' + systems.label.toLowerCase() + ' systems' + (priv ? ', on their own machines' : ''),
       picked.length ? 'Goals: ' + goals.filter(function (g) { return picked.indexOf(g[0]) >= 0; }).map(function (g) { return g[1].toLowerCase(); }).join(', ') : '',
-      'Ballpark: ' + money(low) + '–' + money(high) + ', ' + weeks + (t.monthly ? '; ' + money(t.monthly[0]) + '–' + money(t.monthly[1]) + '/mo after' : ''),
-      'Scope:\n' + plan.map(function (p) { return '- ' + p[0] + ' ' + p[1] + (p[2] ? '\n' + p[2].map(function (x) { return '    - ' + x; }).join('\n') : ''); }).join('\n'),
+      'Price: ' + (free ? 'free prototype' : money(setup) + ' setup (half to start, half at go-live) + ' + money(monthly) + '/mo, cancel after ' + rates.cancelAfterMonths + ' months; live in about ' + weeks),
+      'Scope:\n' + plan.map(line).join('\n'),
+      'Needed from you:\n' + need.map(function (x) { return '- ' + x; }).join('\n'),
     ].filter(Boolean).join('\n');
   }
 

@@ -22,7 +22,7 @@ npm run client -- <client> "Page title"   # new private prospect page
 | `public/lab/private-ai/` | Browser-only evidence Q&A demo with a local model (see `lab/private-ai/README.md`). |
 | `src/data/intros.example.ts` | Shape of the private intro links. |
 | `src/data/industries.ts` | Industry versions of the homepage (`/?for=construction`). |
-| `src/pages/scope.astro` | `/scope/`: demo project scoper with a ballpark range. Sends nothing. |
+| `src/pages/scope.astro` | `/scope/`: demo project scoper: free prototype, then setup + monthly. Sends nothing. |
 | `src/data/rates.example.ts` | Placeholder numbers for `/scope/`. |
 | `tools/new-client-page.mjs` | Makes a private prospect page under `public/p/`. |
 | `tools/predeploy-check.mjs` | Runs before every deploy; stops if private files are missing. |
@@ -51,4 +51,4 @@ The code is what keeps a page private: nothing links to it and nothing indexes i
 
 ## Project scoper
 
-`/scope/` (noindex, also `/scope/?for=<industry>`) asks for project type, goals, rough size and timing, and shows a starting scope and a ballpark range to negotiate from. Nothing is sent; "Copy summary" puts a text version on the clipboard. The numbers in `src/data/rates.example.ts` are placeholders. To use your own without publishing them here, copy it to `src/data/rates.ts` (gitignored) and edit that.
+`/scope/` (noindex, also `/scope/?for=<industry>`) asks for project type, goals, rough size and timing, and shows a starting scope, what the client needs to put in, and a price: the prototype is free, then a one-time setup (half to start, half once it's live and working) and a monthly fee for hosting, fixes and small changes, cancellable after 3 months. Size adds fixed amounts, so the breakdown is visible. Nothing is sent; "Copy summary" puts a text version on the clipboard. Prices live in `src/data/rates.example.ts`; a gitignored `src/data/rates.ts` overrides it if you want to try numbers without committing them.
