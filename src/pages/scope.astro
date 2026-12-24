@@ -1,0 +1,309 @@
+---
+import '@fontsource/archivo/800.css';
+import '@fontsource/archivo/900.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/site.css';
+import type { Rates } from '../data/rates.example';
+import { industries } from '../data/industries';
+
+// Real numbers can live in src/data/rates.ts (gitignored); otherwise the placeholders are used.
+const rateFiles = import.meta.glob<{ rates: Rates }>('../data/rates*.ts', { eager: true });
+const rates = (rateFiles['../data/rates.ts'] ?? rateFiles['../data/rates.example.ts']).rates;
+
+const goals = [
+  ['hours', 'Save staff hours', 'Hours a week the task takes now, and after'],
+  ['errors', 'Fewer mistakes', 'Mistakes caught per month, before and after'],
+  ['speed', 'Faster replies to customers', 'Time from a request coming in to a reply going out'],
+  ['sales', 'Win more bids or sales', 'Quotes sent per week, and how many are won'],
+  ['numbers', 'See the numbers', 'The weekly numbers arrive without anyone building them'],
+];
+const industryOpts = industries.map((i) => [i.key, i.label]);
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Rough out a project · Albin Automation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc20e'/%3E%3Ctext x='16' y='22.5' font-family='Arial' font-weight='900' font-size='17' text-anchor='middle' fill='%2315171c'%3EJA%3C/text%3E%3C/svg%3E">
+<style>
+  .sc-head{background:var(--band);color:var(--band-ink);padding-block:36px 30px}
+  .sc-head .eyebrow{color:var(--band-muted)}
+  .sc-head h1{font-weight:900;font-size:clamp(34px,7vw,56px);line-height:1;letter-spacing:-.035em;margin:10px 0 12px;color:#fff}
+  .sc-head p{color:var(--band-muted);max-width:52ch}
+  .sc-head a{color:var(--band-ink)}
+  .sc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-block:28px 48px;align-items:start}
+  @media (max-width:899px){.sc{grid-template-columns:1fr}}
+  fieldset{border:0;margin:0 0 22px;padding:0;min-width:0}
+  legend{font:600 16px var(--sans);margin-bottom:10px;padding:0}
+  legend small{display:block;font:400 13.5px var(--sans);color:var(--muted);margin-top:2px}
+  .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  @media (max-width:520px){.types{grid-template-columns:1fr}}
+  .opt{position:relative;display:block;cursor:pointer}
+  .opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .opt span{display:block;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 14px;height:100%}
+  .opt b{display:block;font-weight:600;font-size:15px}
+  .opt small{display:block;color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:2px}
+  .opt input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips .opt span{border-radius:999px;padding:9px 14px;font-size:14.5px;font-weight:500}
+  .chips .opt input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  @media (max-width:520px){.row{grid-template-columns:1fr}}
+  .row fieldset{margin-bottom:0}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+  .field label{font:600 16px var(--sans)}
+  .field input,.field select{border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:11px 12px;font-size:16px;width:100%}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:22px 0}
+  .check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+  .out{position:sticky;top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:18px}
+  @media (max-width:899px){.out{position:static}}
+  .out h2{font-size:22px}
+  .price{display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed var(--line);padding-bottom:16px}
+  .nums{display:flex;gap:8px 28px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 6px}
+  .nums div{display:flex;flex-direction:column}
+  .nums div[hidden]{display:none}
+  .price b{font:900 clamp(30px,6vw,40px)/1.05 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .price span{color:var(--muted);font-size:14px}
+  .price .terms{color:var(--body)}
+  .out h3{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .out ol,.out ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.5}
+  .out .ph{font-weight:600}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .acts button{font:600 14px var(--sans);border:1.5px solid var(--ink);background:var(--accent);border-color:var(--accent);color:var(--on-accent);border-radius:8px;padding:11px 16px;cursor:pointer}
+  .acts button+button{background:transparent;border-color:var(--line);color:var(--ink)}
+  .fine{font-size:13px;color:var(--muted)}
+  .out li ul{margin-top:4px;gap:3px;padding-left:16px}
+  .bar{display:none}
+  @media (max-width:899px){
+    .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:12px;background:var(--band);color:var(--band-ink);padding:12px max(18px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 24px rgba(0,0,0,.18);transition:transform .2s}
+    .bar b{font:900 20px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .bar a{color:var(--band-ink);font-weight:600;font-size:14.5px;white-space:nowrap}
+    .bar.away{transform:translateY(110%)}
+    .sc{padding-bottom:96px}
+  }
+</style>
+</head>
+<body>
+<header class="sc-head">
+  <div class="wrap">
+    <span class="eyebrow">Albin Automation · demo</span>
+    <h1>What do you need built?</h1>
+    <p>Pick what's closest. You'll get a starting scope and a price to talk through. The prototype is free. Nothing on this page is sent anywhere. <a href="/" id="back">Back to the site</a></p>
+  </div>
+</header>
+
+<main class="wrap sc">
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>What kind of project?</legend>
+      <div class="types">
+        {rates.types.map((t, i) => (
+          <label class="opt"><input type="radio" name="type" value={t.key} checked={i === 1}><span><b>{t.label}</b><small>{t.hint}</small></span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="job">The job, in a sentence <span class="fine">(optional)</span></label>
+      <input id="job" name="job" maxlength="160" placeholder="e.g. Turn site measurements into a priced estimate">
+    </div>
+
+    <fieldset>
+      <legend>What should it change?<small>Pick any that apply.</small></legend>
+      <div class="chips">
+        {goals.map(([k, label]) => <label class="opt"><input type="checkbox" name="goal" value={k}><span>{label}</span></label>)}
+      </div>
+    </fieldset>
+
+    <div class="row">
+      <fieldset>
+        <legend>People who'd use it</legend>
+        <div class="chips">{rates.people.map((p, i) => <label class="opt"><input type="radio" name="people" value={p.key} checked={i === 0}><span>{p.label}</span></label>)}</div>
+      </fieldset>
+      <fieldset>
+        <legend>Systems it touches<small>Software, spreadsheets, inboxes</small></legend>
+        <div class="chips">{rates.systems.map((p, i) => <label class="opt"><input type="radio" name="systems" value={p.key} checked={i === 0}><span>{p.label}</span></label>)}</div>
+      </fieldset>
+    </div>
+
+    <label class="check"><input type="checkbox" name="private" id="private"><span><b>Keep the data on our own machines.</b> Nothing goes to an outside AI service.</span></label>
+
+    <div class="row">
+      <fieldset>
+        <legend>When</legend>
+        <div class="chips">{rates.timing.map((p, i) => <label class="opt"><input type="radio" name="timing" value={p.key} checked={i === 0}><span>{p.label}</span></label>)}</div>
+      </fieldset>
+      <div class="field" style="margin-bottom:0">
+        <label for="industry">Industry</label>
+        <select id="industry" name="industry">
+          <option value="">Other</option>
+          {industryOpts.map(([k, label]) => <option value={k}>{label[0].toUpperCase() + label.slice(1)}</option>)}
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <section class="out" id="out" aria-live="polite" aria-label="Starting scope and price">
+    <div class="price">
+      <span class="eyebrow">Starting price</span>
+      <div class="nums">
+        <div><b id="setup">…</b><span id="setupNote">setup, one time</span></div>
+        <div id="monthlyBox"><b id="monthly">…</b><span>a month</span></div>
+      </div>
+      <span class="terms" id="terms"></span>
+      <span id="time"></span>
+    </div>
+    <div>
+      <h3>Starting scope</h3>
+      <ol id="plan"></ol>
+    </div>
+    <div>
+      <h3>What I need from you</h3>
+      <ul id="need"></ul>
+    </div>
+    <div id="measureBox">
+      <h3>How we'd know it worked</h3>
+      <ul id="measure"></ul>
+    </div>
+    <div>
+      <h3>How the price adds up</h3>
+      <ul id="moves"></ul>
+    </div>
+    <div class="acts">
+      <button type="button" id="copy">Copy summary</button>
+      <button type="button" id="reset">Start over</button>
+    </div>
+    <p class="fine">A starting point for a conversation, not a quote. The price is confirmed after the free prototype, before you pay anything.</p>
+  </section>
+</main>
+<div class="bar" id="bar" aria-hidden="true"><b id="barRange">…</b><a href="#out" tabindex="-1">See the scope ↓</a></div>
+
+<script is:inline define:vars={{ rates, goals }}>
+  var f = document.getElementById('f');
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var preset = (params.get('for') || '').toLowerCase();
+  if (![].some.call($('industry').options, function (o) { return o.value === preset; })) preset = '';
+  if (preset) {
+    $('industry').value = preset;
+    $('back').href = '/?for=' + preset;
+  }
+  var by = function (list, key) { return list.find(function (x) { return x.key === key; }) || list[0]; };
+  var money = function (n) { return '$' + n.toLocaleString('en-US'); };
+  var li = function (el, items) {
+    el.textContent = '';
+    items.forEach(function (t) {
+      var x = document.createElement('li');
+      if (Array.isArray(t)) {
+        var b = document.createElement('span'); b.className = 'ph'; b.textContent = t[0] + ' '; x.append(b, t[1]);
+        if (t[2]) { var u = document.createElement('ul'); li(u, t[2]); x.append(u); }
+      }
+      else x.textContent = t;
+      el.append(x);
+    });
+  };
+  var state;
+
+  function render() {
+    var d = new FormData(f);
+    var t = by(rates.types, d.get('type'));
+    var free = t.setup === 0;
+    var people = by(rates.people, d.get('people'));
+    var systems = by(rates.systems, d.get('systems'));
+    var timing = by(rates.timing, d.get('timing'));
+    var priv = d.get('private') === 'on';
+    var picked = d.getAll('goal');
+
+    // Base price plus fixed amounts for size. Nothing multiplies.
+    var adds = [];
+    if (people.setup) adds.push([people.label + ' people', people.setup, people.monthly || 0]);
+    if (systems.setup) adds.push([systems.label + ' systems to connect', systems.setup, systems.monthly || 0]);
+    if (priv) adds.push(['Runs on your own machines', rates.private.setup, rates.private.monthly]);
+    if (timing.setup) adds.push(['Rush start', timing.setup, 0]);
+    var setup = t.setup, monthly = t.monthly;
+    if (!free) adds.forEach(function (a) { setup += a[1]; monthly += a[2]; });
+    var w0 = t.weeks[0], w1 = t.weeks[1] + (systems.setup ? 1 : 0) + (people.setup >= 1000 ? 1 : 0);
+    var weeks = w0 === w1 ? w0 + ' weeks' : w0 + '–' + w1 + ' weeks';
+    var price = free ? 'Free' : money(setup) + ' + ' + money(monthly) + '/mo';
+
+    $('setup').textContent = free ? 'Free' : money(setup);
+    $('setupNote').textContent = free ? 'no cost, no commitment' : 'setup, one time';
+    $('monthlyBox').hidden = free;
+    $('monthly').textContent = money(monthly);
+    $('barRange').textContent = price;
+    $('terms').textContent = free
+      ? 'A working demo on your sample data, usually within a couple of days. If it isn’t useful, you owe nothing.'
+      : 'Half the setup to start, half once it’s live and working. The monthly covers hosting, fixes and small changes; cancel any time after ' + rates.cancelAfterMonths + ' months.';
+    $('time').textContent = free ? '' : 'Live in about ' + weeks + ' after the free prototype.';
+
+    var plan;
+    var proto = ['First, free:', 'a working prototype on your sample data, usually within a couple of days.'];
+    if (free) {
+      plan = [['Prototype:', 'a working demo with', t.build], ['Then:', 'if you want the real thing, we pick what it becomes and agree the price before any work is paid for.']];
+    } else {
+      var build = t.build.slice();
+      if (priv) build.push('Runs on your own computer or server, with nothing sent to an outside AI service');
+      if (systems.setup) build.push('Connections to your ' + systems.label.toLowerCase() + ' systems');
+      plan = [
+        proto,
+        ['Week 1:', 'sit with the people who do this today and agree on what done looks like. First half of the setup.'],
+        ['Build:', 'a first version with', build],
+        ['Go live:', 'training for the team and a one-page how-to. Second half of the setup once it’s working; the monthly starts here.'],
+      ];
+    }
+    li($('plan'), plan);
+
+    var need = free
+      ? ['20 minutes to show me how it’s done today', 'A few real examples (names can be blanked out)']
+      : ['About 2 hours in week one: show me how it’s done today and send 10–20 real examples', 'A 15-minute check-in each week until it’s live', 'One person who can say yes to changes'];
+    if (!free && (systems.setup || t.key === 'connect')) need.push('Access to the systems it touches, or exports from them');
+    li($('need'), need);
+
+    var measures = goals.filter(function (g) { return picked.indexOf(g[0]) >= 0; }).map(function (g) { return g[2]; });
+    $('measureBox').hidden = !measures.length;
+    li($('measure'), measures);
+
+    var moves;
+    if (free) moves = ['The prototype is free at any size. Size only changes the price of the real build.'];
+    else {
+      moves = [t.label + ': ' + money(t.setup) + ' setup + ' + money(t.monthly) + '/mo'];
+      adds.forEach(function (a) { moves.push(a[0] + ': +' + money(a[1]) + (a[2] ? ' and +' + money(a[2]) + '/mo' : '')); });
+      moves.push('Messy, scanned or handwritten data can take longer. If so, you’ll hear it after the prototype, before you pay anything.');
+    }
+    li($('moves'), moves);
+
+    var ind = $('industry');
+    var line = function (p) { return '- ' + p[0] + ' ' + p[1] + (p[2] ? '\n' + p[2].map(function (x) { return '    - ' + x; }).join('\n') : ''); };
+    state = [
+      'Project: ' + t.label + (d.get('job') ? ' — ' + d.get('job') : ''),
+      ind.value ? 'Industry: ' + ind.options[ind.selectedIndex].text : '',
+      free ? '' : 'Size: ' + people.label + ' people, ' + systems.label.toLowerCase() + ' systems' + (priv ? ', on their own machines' : ''),
+      picked.length ? 'Goals: ' + goals.filter(function (g) { return picked.indexOf(g[0]) >= 0; }).map(function (g) { return g[1].toLowerCase(); }).join(', ') : '',
+      'Price: ' + (free ? 'free prototype' : money(setup) + ' setup (half to start, half at go-live) + ' + money(monthly) + '/mo, cancel after ' + rates.cancelAfterMonths + ' months; live in about ' + weeks),
+      'Scope:\n' + plan.map(line).join('\n'),
+      'Needed from you:\n' + need.map(function (x) { return '- ' + x; }).join('\n'),
+    ].filter(Boolean).join('\n');
+  }
+
+  f.addEventListener('input', render);
+  f.addEventListener('change', render);
+  f.addEventListener('submit', function (e) { e.preventDefault(); });
+  $('reset').addEventListener('click', function () { f.reset(); $('industry').value = preset; render(); });
+  $('copy').addEventListener('click', function (e) {
+    var b = e.currentTarget;
+    var done = function (msg) { b.textContent = msg; setTimeout(function () { b.textContent = 'Copy summary'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(state).then(function () { done('Copied'); }, function () { done('Could not copy'); });
+    else done('Could not copy');
+  });
+  render();
+  // Hide the phone price bar once the full result is on screen.
+  new IntersectionObserver(function (es) { $('bar').classList.toggle('away', es[0].isIntersecting); }).observe($('out'));
+</script>
+</body>
+</html>

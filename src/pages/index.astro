@@ -11,6 +11,7 @@ import '../styles/site.css';
 import { execSync } from 'node:child_process';
 import { createHash, createCipheriv, randomBytes } from 'node:crypto';
 import type { Intro } from '../data/intros.example';
+import { industries } from '../data/industries';
 
 // Real intro notes live in src/data/intros.ts, which is gitignored because this
 // repo is public. Without it, the build uses the committed example file.
@@ -55,6 +56,7 @@ const stops = [
 <meta property="og:title" content="Jacob Albin · I build AI that shows its work">
 <meta property="og:description" content="CaseFlow, XII Chairs, Existlist and more. Applied AI engineer at BusRight.">
 <meta property="og:url" content="https://jacob.albinautomation.com">
+<link rel="canonical" href="https://jacob.albinautomation.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc20e'/%3E%3Ctext x='16' y='22.5' font-family='Arial' font-weight='900' font-size='17' text-anchor='middle' fill='%2315171c'%3EJA%3C/text%3E%3C/svg%3E">
 <script is:inline>try{if(localStorage.getItem('showwork')==='1')document.documentElement.classList.add('showwork')}catch(e){}</script>
 </head>
@@ -89,34 +91,69 @@ const stops = [
 <!-- HERO -->
 <section id="top" class="stage" data-label="01 · Thesis">
   <div class="wrap stage-head">
-    <span class="eyebrow">Applied AI Engineer · BusRight · Dallas</span>
+    <span class="eyebrow" id="heroEyebrow">Applied AI Engineer · BusRight · Dallas</span>
     <h1>I build AI that shows its <span class="hl">work.</span></h1>
     <div class="stage-side">
-      <p class="lede">I started in operations at Nike and BusRight, and now build AI for records that have to be handled carefully: student data, legal evidence, patient scans. What I build cites its sources, logs what it did, and leaves the final call to a person.</p>
+      <p class="lede" id="heroLede">I started in operations at Nike and BusRight, and now build AI for records that have to be handled carefully: student data, legal evidence, patient scans. What I build cites its sources, logs what it did, and leaves the final call to a person.</p>
       <div class="btns">
         <a class="btn solid" href="#work">See the work</a>
-        <a class="btn" href="#contact">Get in touch</a>
+        <a class="btn" href="#contact" id="heroCta">Get in touch</a>
       </div>
     </div>
     <aside class="note"><b>Note · why the hero checks quotes</b>Every AI résumé says "RAG, agents, evals." This shows the part that makes AI trustworthy: checking a claim against the source, word by word. The whole Bible (31,098 verses) loads into your tab, every quote is aligned against it, every check goes into a SHA-256 hash chain, and changing one word of scripture breaks the log. It's the same verification step my apps run on a model's output. Nothing here calls a server.</aside>
   </div>
+  <div class="wrap fit" id="fit" hidden>
+    <span class="eyebrow" id="fitHead"></span>
+    <ol id="fitList"></ol>
+    <p class="fit-foot"><a href="/scope/" id="fitScope">Rough out a project and a price →</a><a href="/">General version</a></p>
+  </div>
+  <script is:inline define:vars={{ industries }}>
+    // Industry version of the hero: /?for=construction. Runs before paint, so the default copy never flashes.
+    (function () {
+      var key = (new URLSearchParams(location.search).get('for') || '').toLowerCase();
+      var it = industries.find(function (x) { return x.key === key; });
+      if (!it) return;
+      var $ = function (id) { return document.getElementById(id); };
+      var root = document.documentElement;
+      root.dataset.for = it.key;
+      if (it.lead) root.dataset.forLead = it.lead;
+      if (it.pack) root.dataset.forPack = it.pack;
+      document.title = 'Jacob Albin · AI and automation for ' + it.label;
+      $('heroEyebrow').textContent = it.eyebrow;
+      $('heroLede').textContent = it.lede;
+      var cta = $('heroCta');
+      cta.textContent = 'Scope a project';
+      cta.href = '/scope/?for=' + it.key;
+      $('fitScope').href = '/scope/?for=' + it.key;
+      $('fitHead').textContent = 'What I could build for ' + it.label;
+      var list = $('fitList');
+      it.examples.forEach(function (e, i) {
+        var li = document.createElement('li');
+        var n = document.createElement('span'); n.textContent = '0' + (i + 1);
+        var b = document.createElement('b'); b.textContent = e.title;
+        var p = document.createElement('p'); p.textContent = e.body;
+        li.append(n, b, p);
+        list.append(li);
+      });
+      $('fit').hidden = false;
+    })();
+  </script>
   <div class="wallzone" id="wallzone">
     <canvas id="wall" aria-hidden="true"></canvas>
     <svg id="wires" aria-hidden="true"></svg>
     <div class="walltip" id="walltip" hidden></div>
     <div class="wrap wall-grid">
-      <section class="console" id="console" aria-label="Live demo: check a quote against the whole Bible, with every check logged">
-        <div class="console-head"><span>The Bible · 31,098 verses · WEB</span><span>fingerprint <code id="fp">…</code></span></div>
+      <section class="console" id="console" aria-label="Live demo: check a quote against the whole Bible or the Enron emails, with every check logged">
+        <div class="packs" role="group" aria-label="Document set">
+          <button type="button" data-pack="bible" aria-pressed="true">Bible</button>
+          <button type="button" data-pack="enron" aria-pressed="false">Enron email</button>
+        </div>
+        <div class="console-head"><span id="packMeta">31,098 verses · WEB</span><span>fingerprint <code id="fp">…</code></span></div>
         <form id="ask" class="ask">
-          <label for="askIn">Is it really in the Bible?</label>
+          <label for="askIn" id="askLabel">Is it really in the Bible?</label>
           <div><input id="askIn" autocomplete="off" spellcheck="false" placeholder="Paste a quote, or ask a question"><button type="submit">Check</button></div>
         </form>
-        <div class="suggest" aria-label="Examples">
-          <button type="button" data-ask="God helps those who help themselves">God helps those who…</button>
-          <button type="button" data-ask="Pride goes before a fall">Pride goes before a fall</button>
-          <button type="button" data-ask="Be still, and know that I am God">Be still, and know…</button>
-          <button type="button" data-ask="What does it say about worry?">Ask about worry</button>
-        </div>
+        <div class="suggest" id="suggest" aria-label="Examples"></div>
         <div class="verdict" id="verdict" aria-live="polite">Loading 31,098 verses…</div>
         <ol class="hits" id="hits"></ol>
         <div class="ledger">
@@ -396,7 +433,13 @@ const stops = [
 
 <script>
   import { initWall } from '../scripts/wall';
-  initWall().catch((e) => { console.error(e); const h = document.getElementById('hits'); if (h) h.innerHTML = '<li class="none">The live demo could not load here. The lab version is linked below.</li>'; });
+  const variant = document.documentElement.dataset;
+  if (variant.forLead) {
+    const lead = document.getElementById(variant.forLead);
+    const first = document.querySelector('#work .project');
+    if (lead && first && lead !== first) first.before(lead);
+  }
+  initWall(variant.forPack === 'enron' ? 'enron' : 'bible').catch((e) => { console.error(e); const h = document.getElementById('hits'); if (h) h.innerHTML = '<li class="none">The live demo could not load here. The lab version is linked below.</li>'; });
 
   // ---- show my work ----
   const root = document.documentElement;
