@@ -302,6 +302,29 @@ const stops = [
   </div>
   <aside class="note"><b>Note · on Implanta and the vinyl shop</b>Two of these have no AI in them at all. Knowing when a model is the wrong tool, and when the smallest version is the right one, is part of the job.</aside>
   <div class="grid">
+    <div class="card feature" id="rentmap">
+      <div class="feature-copy">
+        <div class="kind"><span class="dot" style="background:#3b2f8f"></span><span class="eyebrow">Live pilot · Dallas–Fort Worth</span></div>
+        <h3>RentMap: is this price fair?</h3>
+        <p>Pan over DFW and see rent and home values down to a street-sized hex. Zoom out and the hexes merge into neighborhoods and districts on the fly, or set the size yourself. Paste a listing link or type an address and you get low, fair or high, with every number it compared against listed underneath.</p>
+        <p>Built only on free public data (Census, HUD, Zillow Research, the Dallas and Tarrant appraisal rolls) plus anonymous reports from renters. Once a hex has five reports, theirs outranks everything else. No scraping, no paid APIs, $0 a month to run.</p>
+        <div class="stats">
+          <div><b>5,910</b><span>street-sized hexes, 4 zoom levels</span></div>
+          <div><b>0</b><span>paid APIs or listing scrapes</span></div>
+          <div><b>Faded</b><span>hexes where the data is thin</span></div>
+        </div>
+        <div class="tags"><span>Cloudflare Workers</span><span>D1</span><span>H3 hexes</span><span>Leaflet</span></div>
+        <div class="links"><a href="https://rentmap.albinautomation.com">Try the map ↗</a><span class="mono" style="font-size:13px;color:var(--muted);align-self:center">best on a phone</span></div>
+      </div>
+      <a class="phone cycle" href="https://rentmap.albinautomation.com" aria-label="Open RentMap">
+        <span class="frames">
+          <img src="/img/rentmap-1.jpg" width="540" height="1080" loading="lazy" alt="RentMap at city zoom: Dallas–Fort Worth covered in neighborhood-sized hexes colored by median rent">
+          <img src="/img/rentmap-2.jpg" width="540" height="1080" loading="lazy" alt="Zoomed into downtown Dallas: the hexes have switched to street size">
+          <img src="/img/rentmap-3.jpg" width="540" height="1080" loading="lazy" alt="A price check for 3000 N Hall St: Looks low for 1BR, with HUD, Zillow and Census numbers listed">
+        </span>
+        <span class="phone-cap">City → street → price check</span>
+      </a>
+    </div>
     <div class="card media">
       <img src="/img/implanta.jpg" width="1920" height="1080" loading="lazy" alt="Implanta Studio showing a surgical guide built on a generated jaw">
       <div>
