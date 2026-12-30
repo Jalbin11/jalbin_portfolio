@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "client": "node tools/new-client-page.mjs",
+    "predeploy": "node tools/predeploy-check.mjs",
     "deploy": "astro build && wrangler pages deploy dist --project-name jacob-albin --branch main"
   },
   "dependencies": {
